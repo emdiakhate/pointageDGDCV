@@ -28,9 +28,9 @@ Calendrier visé : **pilote opérationnel à J+30**.
 - [ ] **1.1** 🔒🧾 Code QR : génération et vérification (SEC-QR-01), vecteurs RFC, chiffrement des secrets (SEC-QR-03).
 - [ ] **1.2** Page de la borne `frontend/public/borne/` (EF-BOR-01 à 04) : ES5, installation par lien à usage unique, QR 20 s, compte à rebours, recalage d'horloge, état hors connexion, derniers pointages en initiales, aucun code en clair. Maquette 02 (avec les écarts de `docs/maquettes/README.md`).
 - [ ] **1.3** 🧾 Règles RG-TYP (dont la question « arrivée ou départ ? »), RG-RET, RG-DEP, RG-CTL (dont les paliers du PIN) en fonctions pures, avec **tous** les critères d'acceptation en tests ; paramètres en vigueur (RG-PAR, lecture seule pour l'instant). Les règles reçoivent les absences en entrée (liste vide tant que la tâche 2.6 n'est pas faite).
-- [ ] **1.4** 🔒 Activation par passkey (EF-ACT-01 à 04, 06, 07 ; SEC-AUT-01 à 05). Maquettes 10 à 13.
+- [ ] **1.4** 🔒 Activation par passkey (EF-ACT-01 à 04, 06, 07 ; SEC-AUT-01 à 05, 07 et 09). Maquettes 10 à 13.
 - [ ] **1.5** 🔒 Mode PIN (EF-ACT-05, RG-CTL-02).
-- [ ] **1.6** 🔒🧾 Pointage à la borne (EF-PTG-01 à 06, parcours 03-ARCHITECTURE §5.2). Maquettes 21 à 23, 25.
+- [ ] **1.6** 🔒🧾 Pointage à la borne (EF-PTG-01 à 06, SEC-AUT-08, SEC-AUT-09, parcours 03-ARCHITECTURE §5.2). Maquettes 21 à 23, 25.
 - [ ] **1.7** 🔒 Accueil agent, historique et session de consultation de 30 jours (EF-ACC-01 à 05, SEC-AUT-06), avec un ADR pour le stockage des sessions de 30 jours. Maquettes 20, 24. Lecteur QR de secours.
 - [ ] **1.8** 🔒 Journal d'audit chaîné (SEC-INT-03, SEC-AUD-01) branché sur les événements existants ; vérification nocturne.
 - [ ] **1.9** Tests de bout en bout des parcours 1 à 5 de 06-TESTS.
@@ -44,7 +44,7 @@ Calendrier visé : **pilote opérationnel à J+30**.
 - [ ] **2.5** 🧾 Validations, refus, annulation, ajout manuel, pointage assisté (EF-ADM-03, RG-COR-01, 02). Maquette 41.
 - [ ] **2.6** 🧾 Agents : import CSV, fiche, codes d'activation, réactivation d'un PIN révoqué, réinitialisation d'accès, désactivation, absences par journée ou demi-journée et leur annulation (EF-ADM-04, RG-ABS).
 - [ ] **2.7** 🔒 Bornes et sites (ADMIN) : installation par lien à usage unique, désactivation, régénération du secret ; état des bornes en lecture pour le RH ; sites versionnés (coordonnées, rayon, plages d'IP) (EF-BOR-03, EF-ADM-07, EF-ADM-08).
-- [ ] **2.8** Tests de bout en bout des parcours 6 à 9, 11 et 12 de 06-TESTS.
+- [ ] **2.8** Tests de bout en bout des parcours 6 à 9, 11, 12 et 13 de 06-TESTS.
 
 ## Phase 3 · Prototype en ligne et pilote (J19 à J22, puis pilote)
 
@@ -61,7 +61,7 @@ Calendrier visé : **pilote opérationnel à J+30**.
 - [ ] **4.3** 🧾 Paramètres versionnés et jours fériés, dont l'effet immédiat (EF-ADM-06, RG-HOR-03). Maquette 43 (sans durée du QR ni notifications).
 - [ ] **4.4** 🧾 Durées de conservation automatiques : effacement des positions, IP et `user_agent` à 12 mois, anonymisation des agents et comptes partis, purge à 5 ans (RG-CON, SEC-DON-03 ; ADR pour Q18).
 - [ ] **4.5** 🔒 API externe v1 et clés d'API (EF-API).
-- [ ] **4.6** Test de bout en bout du parcours 10.
+- [ ] **4.6** Tests de bout en bout des parcours 10 et 14.
 
 ## Phase 5 · Conformité et production
 

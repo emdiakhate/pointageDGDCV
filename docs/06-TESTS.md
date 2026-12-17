@@ -37,6 +37,8 @@ Principe : **une règle de gestion sans test n'existe pas.** Les tests des règl
 10. État mensuel : validation bloquée tant qu'un pointage est à traiter ; mois validé verrouillé ; export Excel conforme ; réouverture avec motif → version 2 de l'export, version 1 toujours consultable.
 11. PIN : 10 PIN faux → jeton révoqué ; nouveau code d'activation remis par le RH → l'agent pointe à nouveau.
 12. Borne : le flux n'affiche que des initiales et l'heure (« M.D. · Pointage reçu — 08:12 ») ; le lien d'installation ne sert qu'une fois.
+13. Appareil partagé (EF-ACT-07) : un navigateur lié à l'agent A refuse l'activation de l'agent B ; un pointage avec la passkey de B depuis ce navigateur → `A_VERIFIER` « appareil partagé », même à l'extérieur un jour de mission ; pointage après effacement des cookies → `A_VERIFIER` « appareil non reconnu ».
+14. Jour férié déclaré à 10:00 avec motif : départ à 10:30 sans motif ni signalement ; le mois se valide sans traiter ces pointages ; retrait du jour férié avec motif tracé dans le journal.
 
 ## 4. Outils de test
 

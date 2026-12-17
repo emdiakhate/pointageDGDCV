@@ -34,7 +34,7 @@ Une personne peut avoir un compte AGENT et un compte d'administration (ex. : le 
 | Valider puis transmettre l'état mensuel | | ✔ | lecture | | | |
 | Rouvrir un mois transmis (motif obligatoire ; aussi un mois validé *(provisoire, Q14)*) | | ✔ | | | | |
 | Télécharger l'état mensuel | | ✔ | ✔ | ✔ si transmis | | |
-| Gérer les agents (import, fiche, désactivation, absences) | | ✔ | | | ✔ | |
+| Gérer les agents (import, fiche, désactivation) ; les absences sont réservées au RH (ligne ci-dessus) | | ✔ | | | ✔ | |
 | Générer un code d'activation pour un agent **sans appareil actif** (jamais activé, ou PIN révoqué après échecs) | | ✔ | | | ✔ | |
 | Générer un code d'activation pour un agent **qui a un appareil actif** (réinitialisation d'accès : téléphone perdu ou changé) | | | | | ✔ | |
 | Paramètres métier (horaires, tolérances, jours fériés) | | ✔ | | | | |
@@ -68,12 +68,19 @@ Critères d'acceptation :
 - **EF-ACT-04** L'agent enregistre une **passkey** (vérification de l'utilisateur obligatoire). Écran « Téléphone enregistré » avec nom, service, horaires.
 - **EF-ACT-05** Si le téléphone ne permet pas de créer une passkey, l'agent choisit un **code PIN** à 4 chiffres (refus des suites évidentes : 0000, 1234…). Le téléphone reçoit un jeton d'appareil. Au pointage, le PIN remplace l'empreinte. Ces pointages portent `methode = PIN`. Blocage et révocation après échecs : RG-CTL-02.
 - **EF-ACT-06** Un agent a **un seul appareil actif**. Une nouvelle activation révoque l'ancienne passkey ou l'ancien jeton.
-- **EF-ACT-07** Un téléphone ne porte qu'**un seul agent** : à l'activation, le navigateur reçoit un identifiant d'appareil aléatoire (cookie technique), lié à cet agent. Une activation ou un pointage depuis un navigateur déjà lié à un autre agent est signalé au RH (« appareil partagé ») et le pointage passe en `A_VERIFIER` *(décidé le 2026-12-17, Q27)*. Sans cette règle, un agent pourrait confier son code d'activation à un collègue, qui pointerait pour les deux.
+- **EF-ACT-07** Un téléphone ne porte qu'**un seul agent** *(décidé le 2026-12-17, Q27)* : à l'activation, le navigateur reçoit un identifiant d'appareil aléatoire (cookie technique), lié à cet agent. Sans cette règle, un agent pourrait confier son code d'activation à un collègue, qui pointerait pour les deux. Détails *(provisoire, Q28)* :
+  - **Activation** d'un agent depuis un navigateur déjà lié à un autre agent dont l'appareil est actif : **refusée** (« Ce téléphone est déjà enregistré pour un autre agent. Adressez-vous au RH. »), signalée au RH ; le lien existant n'est pas modifié. Le lien se libère quand l'appareil de l'autre agent est révoqué (EF-ACT-06, réinitialisation, désactivation).
+  - **Pointage** depuis un navigateur lié à un autre agent : enregistré, signalé « appareil partagé », statut `A_VERIFIER` (RG-CTL-04).
+  - **Pointage** sans identifiant d'appareil ou avec un identifiant inconnu (cookies effacés, navigation privée, autre navigateur) : enregistré, signalé « appareil non reconnu », statut `A_VERIFIER` ; le navigateur reçoit un nouvel identifiant, lié à cet agent à la place de l'ancien.
+  - Ces deux signalements ne sont jamais levés par une validation automatique (EF-EXT-04) : seul le RH les traite.
 
 Critères d'acceptation :
 - Étant donné un code expiré ou déjà utilisé, quand l'agent le saisit, alors un message clair s'affiche et rien n'est créé.
 - Étant donné 5 codes faux, quand l'agent en saisit un 6ᵉ (même juste), alors il est refusé jusqu'à la fin du blocage.
 - Étant donné un téléphone sans support des passkeys, quand l'agent active, alors le parcours PIN lui est proposé.
+- Étant donné un navigateur lié à l'agent A (appareil actif), quand l'agent B tente d'y activer son compte, alors l'activation est refusée, le navigateur reste lié à A et le RH voit le signalement.
+- Étant donné un navigateur lié à l'agent A, quand un pointage y est confirmé avec la passkey de l'agent B, alors il est enregistré pour B en `A_VERIFIER` avec le signalement « appareil partagé », y compris s'il s'agit d'un pointage extérieur un jour d'absence « Mission ».
+- Étant donné un pointage sans identifiant d'appareil, alors il est enregistré en `A_VERIFIER` avec le signalement « appareil non reconnu », et le pointage suivant depuis ce navigateur n'est plus signalé.
 
 ### EF-PTG · Pointage à la borne [maquettes 21 à 23, 25]
 
@@ -96,8 +103,12 @@ Critères d'acceptation :
 - **EF-EXT-01** Depuis l'accueil : « Je suis à l'extérieur ». Motif (Mission, Réunion, Visite, Formation), lieu et objet obligatoires.
 - **EF-EXT-02** Position GPS **obligatoire** (précision affichée). Si l'agent la refuse : explication pour l'autoriser.
 - **EF-EXT-03** Confirmation par empreinte ou PIN. Statut `A_VALIDER`. Écran « Pointage envoyé · en attente de validation ».
-- **EF-EXT-04** Une absence de type « Mission » saisie à l'avance par le RH vaut validation automatique des pointages extérieurs de l'agent ces jours-là (décision `VALIDER` tracée, auteur « système », avec la référence de l'absence). Annulation de cette absence après coup : RG-ABS-05.
+- **EF-EXT-04** Une absence de type « Mission » saisie à l'avance par le RH vaut validation automatique des pointages extérieurs de l'agent ces jours-là (décision `VALIDER` tracée, auteur « système », avec la référence de l'absence). Une mission d'une demi-journée valide les pointages extérieurs de tout ce jour *(provisoire, Q25)*. **Exception** : un pointage signalé « appareil partagé » ou « appareil non reconnu » (EF-ACT-07) n'est jamais validé automatiquement ; il reste `A_VERIFIER`. Annulation de cette absence après coup : RG-ABS-05.
 - **EF-EXT-05** Le type (arrivée ou départ) suit RG-TYP, y compris la question de RG-TYP-04. Une journée commencée à la borne peut se terminer par un départ extérieur (journée mixte, voir RG-MOI).
+
+Critères d'acceptation :
+- Étant donné une absence « Mission » saisie pour le 10, quand l'agent pointe à l'extérieur le 10, alors le pointage est `VALIDE` par une décision d'auteur « système » qui cite l'absence ; le 11, le même pointage reste `A_VALIDER`.
+- Étant donné une absence « Mission » annulée après avoir validé deux pointages, alors ces deux pointages restent `VALIDE` et l'écran d'annulation les liste (RG-ABS-05).
 
 ### EF-ACC · Accueil et historique [maquettes 20, 24]
 
@@ -121,15 +132,18 @@ Toutes les valeurs sont des paramètres (RG-PAR) ; les valeurs indiquées sont c
 ### RG-HOR · Horaires et jours fériés
 - **RG-HOR-01** Arrivée **08:00**. Tolérance jusqu'à **08:30** inclus. Départ **17:00**. Jours travaillés : lundi à vendredi.
 - **RG-HOR-02** La journée d'un pointage est la date en heure de Dakar (`Africa/Dakar`, UTC+0).
-- **RG-HOR-03 Jours fériés** : saisis chaque année par le RH (y compris les fêtes religieuses à date variable) ; comme tout paramètre, une modification s'applique à partir du lendemain. **Exception** : un jour férié annoncé tard peut être déclaré par le RH ou l'ADMIN **avec effet immédiat**, pour le jour même ou un jour futur (jamais un jour passé : refusé par le serveur), avec un motif obligatoire ; c'est une exception tracée dans le journal d'audit (auteur, date, motif).
-  - Les pointages déjà faits ce jour-là restent enregistrés (jamais supprimés) ; le jour n'est plus compté comme jour ouvré dans RG-MOI. Ces pointages ne sont pas comptés en départ anticipé et **ne bloquent pas** la validation du mois.
-  - Un jour férié peut être **retiré ou déplacé** avec la même exception (effet immédiat, motif, trace), par exemple quand une fête religieuse change de date *(provisoire, Q21)*.
-  - Corriger un jour férié d'un mois passé n'est possible qu'après réouverture du mois (RG-COR-04), comme exception tracée *(provisoire, Q21)*.
+- **RG-HOR-03 Jours fériés** : saisis chaque année par le RH (y compris les fêtes religieuses à date variable) ; comme tout paramètre, une modification s'applique à partir du lendemain. **Exception** : un jour férié annoncé tard peut être déclaré par le RH ou l'ADMIN **avec effet immédiat** ; c'est une exception tracée dans le journal d'audit (auteur, date, motif). Détails *(provisoire, Q21)* :
+  - Motif obligatoire.
+  - Jour concerné : le jour même ou un jour futur ; un jour passé seulement s'il appartient à un mois **non verrouillé** (mois en cours, ou mois précédent encore en brouillon), ou à un mois verrouillé **après réouverture** (RG-COR-04). C'est la seule exception à la règle « une journée passée se calcule avec la version des paramètres en vigueur ce jour-là » (EF-ADM-06) ; les jours touchés sont recalculés.
+  - Un jour férié peut aussi être **retiré ou déplacé** avec la même exception (effet immédiat, motif, trace), par exemple quand une fête religieuse change de date.
+  - Les pointages faits ce jour-là restent enregistrés (jamais supprimés) ; le jour n'est plus compté comme jour ouvré dans RG-MOI. Sur un jour férié, **aucun départ n'est anticipé**, y compris les départs faits après la déclaration : pas de motif demandé, pas de signalement « départ anticipé », pas de `A_VERIFIER` pour cette raison. Les pointages de ce jour **ne bloquent pas** la validation du mois.
 
 Critères d'acceptation :
 - Étant donné un jour ouvré avec 40 arrivées déjà enregistrées, quand le RH le déclare férié avec effet immédiat et un motif, alors les 40 pointages existent toujours, le jour sort des jours ouvrés du mois, et le journal contient la déclaration avec son motif.
-- Étant donné une déclaration de jour férié sans motif, ou pour un jour passé, alors elle est refusée.
-- Étant donné un compte DG ou COMPTA, quand il déclare un jour férié, alors la réponse est un refus (403) ; un compte ADMIN y arrive.
+- Étant donné un jour déclaré férié à 10:00, quand un agent pointe son départ à 10:30, alors aucun motif n'est demandé, le départ n'est pas signalé anticipé et il ne bloque pas la validation du mois.
+- Étant donné une déclaration de jour férié sans motif, ou pour un jour d'un mois verrouillé non rouvert, alors elle est refusée.
+- Étant donné un jour férié déclaré pour aujourd'hui, quand le RH le retire avec un motif, alors le jour redevient ouvré, et le journal contient le retrait et son motif.
+- Étant donné un compte DG ou COMPTA, quand il déclare ou retire un jour férié, alors la réponse est un refus (403) ; un compte ADMIN y arrive.
 
 ### RG-TYP · Arrivée ou départ
 - **RG-TYP-01** Le premier pointage retenu (non refusé, non annulé) de la journée est une **arrivée**, le suivant un **départ** (sauf RG-TYP-04).
@@ -137,7 +151,9 @@ Critères d'acceptation :
 - **RG-TYP-03** Anti-doublon : un scan moins de 2 minutes après le précédent pointage du même agent ne crée rien et réaffiche la confirmation précédente.
 - **RG-TYP-04 Arrivée oubliée** : si l'agent n'a encore aucun pointage retenu ce jour-là et pointe **après 12:00** (paramètre `seuil_question_type` ; comparaison à la minute, comme RG-RET-02 : 12:00:59 n'est pas « après 12:00 », 12:01:00 l'est), l'application demande « Arrivée ou départ ? ».
   - « Arrivée » : arrivée normale (comptée en retard selon RG-RET).
-  - « Départ » : un **départ** est enregistré, l'arrivée est marquée **manquante** (`arrivee_manquante`), et le pointage passe en `A_VERIFIER` pour le RH. Le RH ajoute l'arrivée oubliée (RG-COR-02), valide le départ seul, ou le refuse.
+  - « Départ » : un **départ** est enregistré, l'arrivée est marquée **manquante** (`arrivee_manquante`) et le pointage est signalé au RH. Son statut suit RG-CTL-04 : `A_VERIFIER` à la borne, `A_VALIDER` à l'extérieur. Le RH ajoute l'arrivée oubliée (RG-COR-02), valide le départ seul, ou le refuse.
+  - Si ce départ a lieu avant 16:45, RG-DEP-03 s'applique aussi : l'agent saisit un motif et le départ est signalé « départ anticipé » *(provisoire, Q20)*.
+  - Avec une absence justifiée le matin, la question est quand même posée ; une réponse « Arrivée » n'est pas comptée en retard (RG-RET-05) *(provisoire, Q13)*.
   - L'heure retenue est l'heure serveur de la vérification de l'empreinte, pas celle de la réponse ; la journée est celle de cette heure. Sans réponse dans les 2 minutes, rien n'est enregistré *(provisoire, Q20)*.
   - Au moment de la réponse, le serveur vérifie à nouveau que l'agent n'a toujours aucun pointage retenu ce jour-là.
   - La question ne peut pas être contournée : un type envoyé par le téléphone sans que le serveur ait posé la question est refusé.
@@ -146,7 +162,7 @@ Critères d'acceptation :
 Critères d'acceptation :
 - Étant donné un agent sans pointage ce jour, quand il pointe à 11:59 ou à 12:00:59, alors aucune question n'est posée et une arrivée est enregistrée.
 - Étant donné un agent sans pointage ce jour, quand il pointe à 12:01, alors la question est posée.
-- Étant donné un agent sans pointage ce jour, quand il pointe à 14:00 et répond « Départ », alors un départ `A_VERIFIER` avec arrivée manquante est enregistré.
+- Étant donné un agent sans pointage ce jour, quand il pointe à 14:00 à la borne et répond « Départ », alors un motif lui est demandé, puis un départ `A_VERIFIER` est enregistré avec les signalements « arrivée manquante » et « départ anticipé ».
 - Étant donné un agent sans pointage ce jour, quand il pointe à 14:00 et répond « Arrivée », alors une arrivée en retard de 330 min est enregistrée.
 - Étant donné un agent déjà arrivé à 08:10, quand il pointe à 14:00, alors aucune question n'est posée et un départ est enregistré ; un type « arrivée » envoyé par le téléphone est refusé.
 
@@ -160,8 +176,9 @@ Critères d'acceptation :
 ### RG-DEP · Départ
 - **RG-DEP-01** Départ à 17:00 ou après : normal.
 - **RG-DEP-02** Départ entre **16:45 et 17:00** : enregistré et **signalé** « départ anticipé ».
-- **RG-DEP-03** Départ **avant 16:45** : l'agent doit confirmer et choisir un motif (enregistré avec le pointage) ; le départ est enregistré, signalé « départ anticipé », statut `A_VERIFIER`. L'heure retenue est celle de la vérification de l'empreinte.
-- **RG-DEP-04** Avec une absence justifiée l'**après-midi** (RG-ABS), le départ n'est pas compté anticipé et aucun motif n'est demandé *(provisoire, Q13)*.
+- **RG-DEP-03** Départ **avant 16:45** : l'agent doit confirmer et saisir un motif (texte court, sans information médicale, enregistré avec le pointage) ; le départ est enregistré, signalé « départ anticipé », statut selon RG-CTL-04 (`A_VERIFIER` à la borne). L'heure retenue est celle de la vérification de l'empreinte. S'applique aussi à un départ choisi après la question de RG-TYP-04 *(provisoire, Q20)*.
+- **RG-DEP-04** Avec une absence justifiée l'**après-midi** (RG-ABS), le départ n'est pas compté anticipé, aucun motif n'est demandé et il n'est pas mis en `A_VERIFIER` pour cette raison *(provisoire, Q13)*. Sur un jour férié : RG-HOR-03.
+- **RG-DEP-05** Départ **extérieur** avant 16:45 : le motif du pointage extérieur (EF-EXT-01) tient lieu de motif. Le départ est signalé « départ anticipé » au RH, mais une fois validé il n'est **pas compté** dans l'indicateur « départs anticipés » de RG-MOI (même logique que RG-RET-04) *(provisoire, Q20)*.
 - *Interprétation retenue de la consigne « les départs avant 17 h sont signalés à partir de 16 h 45 » : à confirmer (voir 09-QUESTIONS-OUVERTES, Q1).*
 
 ### RG-CTL · Contrôles et statut
@@ -171,26 +188,30 @@ Critères d'acceptation :
   - Après révocation, **le RH réactive** l'agent en lui remettant un nouveau code d'activation (EF-ACT-01) ; l'agent choisit un nouveau PIN.
   - Les paliers sont des paramètres **techniques** (ADMIN), plafonnés : la révocation ne peut pas être repoussée au-delà de 10 échecs.
 - **RG-CTL-03 Présence** : IP réelle du client (SEC-QR-04) dans une des **plages d'IP du site** (IPv4 ou IPv6, notation CIDR), **ou** position à moins du **rayon du site** (150 m par défaut) avec une précision ≤ **100 m**. Les plages d'IP, les coordonnées et le rayon viennent **uniquement du site** (version en vigueur ce jour-là, EF-ADM-08).
-- **RG-CTL-04 Statut** : on applique la **première** ligne qui correspond, dans cet ordre *(ordre provisoire, Q20)* :
+- **RG-CTL-04 Statut** : on applique la **première** ligne qui correspond, dans cet ordre *(ordre provisoire, Q20 ; la ligne 2 découle de Q27, décidée)* :
   1. Présence non prouvée et `si_presence_non_prouvee = REFUSER` (pointage à la borne seulement) → `REFUSE`
-  2. Pointage extérieur (y compris un départ extérieur avec arrivée manquante ou avant 16:45) → `A_VALIDER`
-  3. Départ avec arrivée manquante (RG-TYP-04), ou appareil partagé (EF-ACT-07) → `A_VERIFIER`
-  4. Départ avant 16:45 → `A_VERIFIER`
-  5. Présence non prouvée ou position refusée (`si_presence_non_prouvee = A_VERIFIER`, par défaut) → `A_VERIFIER`
-  6. CTL-01, 02, 03 réussis → `VALIDE`
-  - Les signalements (« arrivée manquante », « départ anticipé », « présence non prouvée », « appareil partagé ») sont tous enregistrés et affichés au RH, quel que soit le statut retenu.
+  2. Appareil partagé ou appareil non reconnu (EF-ACT-07), **y compris pour un pointage extérieur** → `A_VERIFIER` (jamais validé automatiquement, EF-EXT-04)
+  3. Pointage extérieur (y compris un départ extérieur avec arrivée manquante ou avant 16:45) → `A_VALIDER`
+  4. Départ avec arrivée manquante (RG-TYP-04) → `A_VERIFIER`
+  5. Départ avant 16:45, sauf absence justifiée l'après-midi (RG-DEP-04) et sauf jour férié (RG-HOR-03) → `A_VERIFIER`
+  6. Présence non prouvée ou position refusée (`si_presence_non_prouvee = A_VERIFIER`, par défaut) → `A_VERIFIER`
+  7. CTL-01, 02, 03 réussis → `VALIDE`
+  - Les signalements (« arrivée manquante », « départ anticipé », « présence non prouvée », « appareil partagé », « appareil non reconnu ») sont tous enregistrés et affichés au RH, quel que soit le statut retenu.
 - Statuts possibles : `VALIDE`, `A_VERIFIER`, `A_VALIDER`, `REFUSE`, `ANNULE`.
 - *Le Wi-Fi du bureau n'est pas accessible à tous les agents : le GPS reste le secours et des `A_VERIFIER` sont acceptés au début. Leur taux est mesuré pendant le pilote (tâche 3.5).*
 
 Critères d'acceptation :
 - Étant donné 4 PIN faux consécutifs, quand l'agent saisit un 5ᵉ PIN faux, alors il est bloqué 15 min et un PIN correct est refusé pendant ce temps.
+- Étant donné un blocage de 15 min terminé après 5 échecs, quand l'agent saisit 3 nouveaux PIN faux, alors il est bloqué 1 h (le compteur est à 8 : le blocage ne l'a pas remis à zéro).
 - Étant donné 9 PIN faux consécutifs, quand l'agent saisit un 10ᵉ PIN faux, alors le jeton est révoqué et un PIN correct est ensuite refusé.
 - Étant donné un PIN révoqué, quand le RH génère un nouveau code d'activation et que l'agent active à nouveau, alors il peut pointer avec son nouveau PIN.
 - Étant donné une plage IPv6 `/56` du site, quand le téléphone a une adresse IPv6 dans cette plage, alors la présence est prouvée sans GPS.
 - Étant donné un départ extérieur à 14:00 avec arrivée manquante, alors le statut est `A_VALIDER` et les signalements « arrivée manquante » et « départ anticipé » sont enregistrés.
+- Étant donné un pointage extérieur depuis un appareil partagé, alors le statut est `A_VERIFIER` (et non `A_VALIDER`).
+- Étant donné une absence justifiée l'après-midi, quand l'agent pointe son départ à la borne à 12:30, alors aucun motif n'est demandé et, la présence étant prouvée, le départ est `VALIDE`.
 
 ### RG-ABS · Absences justifiées
-- **RG-ABS-01** Une absence se saisit **par journée** (du … au …) ou **par demi-journée** (un seul jour, `MATIN` ou `APRES_MIDI`). Pas d'absence à l'heure en V1.
+- **RG-ABS-01** Une absence se saisit **par journée** (du … au …) ou **par demi-journée** (un seul jour, `MATIN` ou `APRES_MIDI` ; *provisoire, Q13*). Pas d'absence à l'heure en V1.
 - **RG-ABS-02** Types : congé, mission, permission, autre. Le commentaire ne doit contenir **aucune information médicale** (rappel sous le champ).
 - **RG-ABS-03** Une absence saisie par erreur n'est **jamais supprimée** : elle passe au statut `ANNULE` avec un motif obligatoire, l'auteur et la date.
 - **RG-ABS-04** Aucune saisie ni annulation sur un jour d'un mois verrouillé (RG-COR-03) ; une absence à cheval sur un mois verrouillé est refusée.
@@ -200,6 +221,7 @@ Critères d'acceptation :
 - Étant donné une absence saisie par erreur, quand le RH l'annule avec un motif, alors elle reste visible avec le statut `ANNULE` et n'est plus comptée dans RG-MOI.
 - Étant donné une absence l'après-midi et une arrivée retenue le matin, alors le jour compte 0,5 « Présent » et 0,5 « Absence justifiée ».
 - Étant donné un mois validé, quand le RH saisit une absence sur ce mois, alors elle est refusée.
+- Étant donné un mois de janvier validé, quand le RH saisit une absence du 30 janvier au 3 février, alors elle est refusée en entier (rien n'est enregistré pour février).
 
 ### RG-COR · Corrections
 - **RG-COR-01** Aucun pointage n'est jamais supprimé ni modifié dans ses faits (heure, agent, contrôles). Seul son **statut** évolue, par une **décision** (VALIDER, REFUSER, ANNULER) portant un auteur, une date et un motif.
@@ -207,7 +229,8 @@ Critères d'acceptation :
 - **RG-COR-03** Un mois **validé** est verrouillé : plus aucune décision, ajout ni absence sur ce mois, sauf réouverture (RG-COR-04).
 - **RG-COR-04 Réouverture** : le RH peut rouvrir un mois transmis (et un mois validé, *provisoire, Q14*), avec un **motif obligatoire**. La réouverture est tracée (auteur, date, motif, journal d'audit) et le mois passe « en révision » : il redevient modifiable. Une nouvelle validation puis transmission produit une **nouvelle version** de l'export (« Version 2 », qui remplace la version 1). Les versions précédentes transmises sont conservées, jamais supprimées ; la comptabilité voit toujours la dernière version transmise, et voit que le mois est en cours de révision *(provisoire, Q14)*.
 
-Critère d'acceptation :
+Critères d'acceptation :
+- Étant donné un départ `A_VERIFIER` avec arrivée manquante, quand le RH ajoute l'arrivée oubliée à 08:45 avec un motif, alors l'arrivée est `VALIDE`, `source = MANUEL`, comptée en retard de 15 min, et le départ reste `A_VERIFIER`.
 - Étant donné un mois transmis en version 1, quand le RH le rouvre sans motif, alors c'est refusé ; avec un motif, alors le mois redevient modifiable, et après nouvelle validation et transmission, la comptabilité télécharge la version 2 et peut encore consulter la version 1.
 
 ### RG-MOI · Décompte mensuel
@@ -215,14 +238,18 @@ Pour chaque agent actif et chaque jour ouvré du mois, on applique la **premièr
 
 | Situation | Classement |
 |---|---|
-| Arrivée retenue (`VALIDE`, ou validée après vérification), quel que soit le lieu du départ (journée mixte : arrivée à la borne, départ à l'extérieur) | Présent |
+| Arrivée retenue **à la borne** (`VALIDE`, ou validée après vérification), quel que soit le lieu du départ (journée mixte : arrivée à la borne, départ à l'extérieur) | Présent |
 | Arrivée extérieure validée puis départ à la borne | Présent *(provisoire, Q20)* |
-| Départ seul validé par le RH (arrivée manquante, RG-TYP-04) | Présent, sans heures pointées ni retard, compté dans « arrivées non pointées » *(provisoire, Q15)* |
-| Pointage extérieur validé (sans passage à la borne), ou absence « Mission » | Mission |
+| Départ seul **à la borne** validé par le RH (arrivée manquante, RG-TYP-04) | Présent, sans heures pointées ni retard, compté dans « arrivées non pointées » *(provisoire, Q15)* |
+| Pointages uniquement extérieurs et validés (arrivée et/ou départ, y compris un départ extérieur seul avec arrivée manquante), ou absence « Mission » | Mission |
 | Absence justifiée (congé, permission, autre) non annulée | Absence justifiée |
 | Ni pointage retenu, ni absence | Absence non justifiée |
 
 Une absence d'une journée entière avec une arrivée retenue le même jour compte « Présent » et apparaît en anomalie au RH *(provisoire, Q20)*.
+
+Critères d'acceptation :
+- Étant donné une journée avec seulement une arrivée et un départ extérieurs validés, alors elle compte « Mission ».
+- Étant donné un congé d'une journée et une arrivée retenue à la borne le même jour, alors le jour compte « Présent » et figure dans les anomalies du RH.
 
 **Demi-journées** *(provisoire, Q13)* : une absence d'une demi-journée compte **0,5 jour** dans sa catégorie ; l'autre demi-journée compte 0,5 jour « Présent » si une arrivée est retenue ce jour-là, sinon 0,5 jour « Absence non justifiée ». Les indicateurs en jours acceptent donc des demi-jours.
 
@@ -265,11 +292,11 @@ Critères d'acceptation :
 - **EF-ADM-01 Connexion** : e-mail + mot de passe, puis passkey (2ᵉ facteur obligatoire). Enrôlement de la passkey à la première connexion. Codes de récupération à usage unique remis à l'enrôlement : ils s'utilisent **après** le mot de passe (jamais à sa place), leurs échecs sont comptés, chaque usage est journalisé, et une nouvelle passkey est exigée ensuite. Blocage après échecs (SEC-AUT-03). Session de 8 h, expiration après 30 min d'inactivité.
 - **EF-ADM-02 Présences du jour** : compteurs (présents/attendus, retards, non pointés, à l'extérieur, absences justifiées), liste filtrable (statut, service, recherche), choix de la date, rafraîchissement toutes les 30 s, export CSV (sans position, IP ni navigateur).
 - **EF-ADM-03 Validations** (RH) : pointages `A_VALIDER` et `A_VERIFIER` avec le détail et une carte (la carte est visible par le RH et l'ADMIN ; seul le RH valide) ; valider ; refuser (motif obligatoire) ; agents sans pointage → « ajouter un pointage » ; arrivées manquantes (RG-TYP-04) mises en évidence ; pointage assisté ; annuler (motif) ; journal des décisions.
-- **EF-ADM-04 Agents** : liste, fiche, import CSV (`matricule;nom;prenom;service;site`), désactivation au départ (jamais de suppression ; anonymisation automatique RG-CON), codes d'activation (EF-DRT-01), réactivation d'un PIN révoqué (RG-CTL-02), réinitialisation d'accès (ADMIN), absences justifiées par journée ou demi-journée et leur annulation (RG-ABS).
+- **EF-ADM-04 Agents** : liste, fiche, import CSV (`matricule;nom;prenom;service;site`), désactivation au départ (jamais de suppression ; anonymisation automatique RG-CON), codes d'activation (EF-DRT-01), réactivation d'un PIN révoqué (RG-CTL-02), réinitialisation d'accès (ADMIN), absences justifiées par journée ou demi-journée et leur annulation (RH seulement, RG-ABS).
 - **EF-ADM-05 État mensuel** : tableau RG-MOI ; circuit Brouillon → Validé par le RH (verrouillage) → Transmis à la comptabilité ; réouverture avec motif et nouvelle version (RG-COR-04) ; export Excel (onglets Synthèse et Détail jour par jour) portant le numéro de version, sans position, IP ni navigateur.
 - **EF-ADM-06 Paramètres métier** (RH) : horaires, tolérances, jours travaillés, jours fériés (RG-HOR-03), seuil de la question « arrivée ou départ » (RG-TYP-04), comportement si présence non prouvée, valideur, durées de conservation (seulement plus courtes que les maximums de RG-CON). Chaque modification crée une **version** applicable à partir du lendemain ; une journée passée se calcule avec la version en vigueur ce jour-là. La durée du QR n'est **pas** un paramètre (fixe à 20 s en V1).
-- **EF-ADM-07 ADMIN** : bornes, paramètres techniques (dont les paliers du PIN, RG-CTL-02), comptes, clés d'API, journal d'audit, déclaration d'un jour férié avec effet immédiat. Le RH consulte seulement l'état des bornes (en ligne, dernière activité).
-- **EF-ADM-08 Sites** (ADMIN, *provisoire, Q11*) : coordonnées, rayon et **plages d'IP** (IPv4 et IPv6) de chaque site. C'est la **seule source** de ces valeurs pour les contrôles de présence. Chaque modification crée une version applicable à partir du lendemain, avec l'historique (auteur, date). Par défaut une seule adresse IPv4 (`/32`) ; une plage plus large exige un motif ; une plage plus large que `/24` en IPv4 ou `/48` en IPv6 est refusée *(provisoire, Q26)*.
+- **EF-ADM-07 ADMIN** : bornes, paramètres techniques (dont les paliers du PIN, RG-CTL-02), comptes, clés d'API, journal d'audit, déclaration ou retrait d'un jour férié avec effet immédiat (RG-HOR-03). Le RH consulte seulement l'état des bornes (en ligne, dernière activité).
+- **EF-ADM-08 Sites** (ADMIN, *provisoire, Q11*) : coordonnées, rayon et **plages d'IP** (IPv4 et IPv6) de chaque site. C'est la **seule source** de ces valeurs pour les contrôles de présence. Chaque modification crée une version applicable à partir du lendemain, avec l'historique (auteur, date). Par défaut une seule adresse IPv4 (`/32`) ; une plage plus large exige un motif ; une plage plus large que `/24` en IPv4 ou `/48` en IPv6 est refusée ; une plage privée (réseau local) est refusée si le serveur est hébergé hors du réseau du bureau *(provisoire, Q26)*.
 - **Pas de notification en V1** : ni rappel aux non-pointés, ni alerte de départ non pointé (hors périmètre, 01-CADRAGE §4).
 
 ## 6. API externe (EF-API)
