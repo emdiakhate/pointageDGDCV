@@ -30,7 +30,9 @@ Le propriétaire du produit (Malick) ne code pas sur ce projet : tu écris tout.
 - Pour toute tâche marquée 🧾 : écris d'abord les tests des critères d'acceptation, vérifie qu'ils échouent, puis code.
 - Cite les identifiants (`EF-`, `RG-`, `SEC-`) dans les noms ou descriptions de tests et dans la demande de fusion.
 - Prouve ce que tu affirmes : montre la commande lancée et le résultat. Ne dis jamais « les tests passent » sans les avoir lancés.
-- Question non tranchée : applique la valeur provisoire de `09-QUESTIONS-OUVERTES.md`, rends-la paramétrable, signale-la. Nouvelle question : ajoute-la au tableau.
+- **Le plus simple d'abord** : priorité absolue à un pointage qui marche de bout en bout (borne → scan → empreinte ou PIN → enregistrement → visible côté RH). Ce qui n'y sert pas attend sa phase dans `08-PLAN.md`.
+- Question encore ouverte dans `09-QUESTIONS-OUVERTES.md` : applique sa valeur provisoire et signale-la. Détail non prévu par la doc : **n'ouvre pas de nouvelle question** ; prends la valeur la plus simple, note-la dans la demande de fusion (section « Valeurs les plus simples retenues ») et continue.
+- Relecteurs (sous-agents) : **une seule fois par tâche, en fin de tâche** (via `/revue`).
 - Choix technique non couvert par la doc : crée un ADR avec `/adr` avant de l'appliquer. Nouvelle dépendance : ADR obligatoire.
 - Avant d'ouvrir une demande de fusion : `/revue`. Ne fusionne jamais toi-même dans `main`.
 

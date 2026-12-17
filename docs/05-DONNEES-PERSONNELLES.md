@@ -27,9 +27,9 @@ Base du dossier à déposer auprès de la Commission de protection des données 
 | Heure et type de chaque pointage, statut, contrôles, motif d'un départ anticipé, réponse à « arrivée ou départ ? » | Finalité principale | 5 ans |
 | Adresse IP au moment du pointage | Prouver la présence au bureau | **12 mois**, puis effacement de l'adresse (on garde seulement « IP du site : oui/non ») |
 | Position GPS, précision et distance au site (seulement si l'IP n'est dans aucune plage du site, ou pour un pointage extérieur) | Prouver la présence ou la mission | **12 mois**, puis effacement des coordonnées, de la précision et de la distance (on garde seulement « présence prouvée : oui/non ») |
-| Navigateur du téléphone (`user_agent`) | Support technique, analyse d'un pointage contesté | 12 mois *(provisoire, Q9)*, puis effacement |
+| Navigateur du téléphone (`user_agent`) | Support technique, analyse d'un pointage contesté | 12 mois *(décidé, Q9)*, puis effacement |
 | Adresse IP des actions de l'agent dans le journal d'audit (activation, pointage) | Sécurité, preuve | **12 mois**, puis effacement de l'adresse |
-| Code d'activation (haché), dates d'expiration et d'utilisation, compteur d'échecs | Activer le téléphone ; bloquer les essais répétés | Effacé 30 jours après son utilisation, son remplacement ou son expiration *(provisoire, Q24)* |
+| Code d'activation (haché), dates d'expiration et d'utilisation, compteur d'échecs | Activer le téléphone ; bloquer les essais répétés | Effacé 30 jours après son utilisation, son remplacement ou son expiration *(décidé, Q24)* |
 | Identifiant d'appareil (cookie technique aléatoire, stocké haché côté serveur) | Vérifier qu'un téléphone ne porte qu'un seul agent (EF-ACT-07, Q27 décidée le 2026-12-17) | Jusqu'à révocation de l'appareil ; effacé à l'anonymisation |
 | Session de consultation (cookie technique lié à l'agent) | Consulter ses propres données | 30 jours au plus ; fermée à la révocation de l'appareil, à la réinitialisation d'accès ou à la désactivation |
 | Lieu et objet d'une sortie | Justifier l'absence du bureau | 5 ans |
@@ -42,16 +42,16 @@ Base du dossier à déposer auprès de la Commission de protection des données 
 
 | Donnée | Pourquoi | Conservation |
 |---|---|---|
-| E-mail, nom, rôle, service | Identifier l'administrateur, tracer ses décisions | Pendant les fonctions ; compte désactivé ensuite, anonymisé 5 ans après *(provisoire, Q10)* |
+| E-mail, nom, rôle, service | Identifier l'administrateur, tracer ses décisions | Pendant les fonctions ; compte désactivé ensuite, anonymisé 5 ans après *(décidé, Q10)* |
 | Hash du mot de passe, compteur d'échecs, blocage | Authentification, protection contre les essais répétés | Jusqu'à désactivation |
 | Clé publique de la passkey, hash des codes de récupération | Double authentification | Jusqu'à révocation ou désactivation |
 | Adresse IP des connexions et des actions (journal d'audit) | Sécurité, preuve | **12 mois**, puis effacement de l'adresse *(mécanisme : Q17)* |
 
 **Journal d'audit** : qui a fait quoi, quand (sans IP au-delà de 12 mois) : 5 ans. Le contenu d'une entrée ne contient que des identifiants et des valeurs métier : **jamais** d'adresse IP (table séparée), de position, de navigateur, de nom ni d'e-mail.
 
-**Journaux techniques** (Caddy, application) : adresse IP, date, adresse appelée, code de réponse ; jamais de code, PIN, jeton, mot de passe, cookie, position ni navigateur. Suppression automatique après **30 jours** *(provisoire, Q23)*.
+**Journaux techniques** (Caddy, application) : adresse IP, date, adresse appelée, code de réponse ; jamais de code, PIN, jeton, mot de passe, cookie, position ni navigateur. Suppression automatique après **30 jours** *(décidé, Q23)*.
 
-**Sauvegardes** : chiffrées, conservées 30 jours ; en production, toutes les copies (y compris la copie hors du serveur) restent **au Sénégal** *(provisoire, Q23)*. Une donnée effacée ou anonymisée en base disparaît des sauvegardes au plus tard 30 jours après.
+**Sauvegardes** : chiffrées, conservées 30 jours ; en production, toutes les copies (y compris la copie hors du serveur) restent **au Sénégal** *(décidé, Q23)*. Une donnée effacée ou anonymisée en base disparaît des sauvegardes au plus tard 30 jours après.
 
 **Exports** (CSV des présences, état mensuel Excel, toutes versions) : jamais de position, de précision, de distance, d'adresse IP ni de navigateur, quel que soit le rôle qui les télécharge.
 
@@ -70,7 +70,7 @@ Base du dossier à déposer auprès de la Commission de protection des données 
 ## 3. Droits des agents
 
 - **Information** : note d'information remise à chaque agent avant l'activation (modèle à rédiger, phase 5), et rappel dans l'écran d'activation : ce qui est collecté (heure, IP, navigateur, GPS seulement hors réseau du site ou en mission) et combien de temps (EF-ACT-03).
-- **Accès** : chaque agent voit dans l'application tous ses pointages, leurs statuts et contrôles (dont « présence prouvée par le réseau du site / par GPS »), les décisions du RH et ses absences. Sur simple demande au RH, il reçoit une copie de **toutes** ses données, y compris positions, adresses IP, navigateur et entrées du journal le concernant, dans le délai de la procédure écrite *(provisoire, Q22)*.
+- **Accès** : chaque agent voit dans l'application tous ses pointages, leurs statuts et contrôles (dont « présence prouvée par le réseau du site / par GPS »), les décisions du RH et ses absences. Sur simple demande au RH, il reçoit une copie de **toutes** ses données, y compris positions, adresses IP, navigateur et entrées du journal le concernant, dans le délai de la procédure écrite *(décidé, Q22)*.
 - **Rectification** : demande auprès du RH, traitée par une décision tracée (jamais par suppression).
 - **Opposition** : non applicable au pointage obligatoire décidé par note de service (à confirmer par le juriste) ; un agent sans téléphone compatible utilise le PIN ou le pointage assisté.
 - **Procédure écrite** de traitement des demandes : à rédiger (phase 5), avec un délai de réponse.

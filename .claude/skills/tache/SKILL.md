@@ -14,7 +14,7 @@ Réalise la tâche **$ARGUMENTS** de `docs/08-PLAN.md`.
 
 ## 2. Préparer
 - Crée la branche `tache/$ARGUMENTS-<nom-court>` depuis `main` à jour.
-- Présente un plan court en français : fichiers créés ou modifiés, tests prévus (avec les identifiants d'exigences), points d'attention, questions ouvertes concernées. **Attends la validation de Malick** avant de coder, sauf s'il a écrit « sans validation » dans sa demande.
+- Présente un plan court en français : fichiers créés ou modifiés, tests prévus (avec les identifiants d'exigences), points d'attention, questions ouvertes concernées, valeurs les plus simples retenues pour les détails non prévus (sans ouvrir de nouvelle question). **Attends la validation de Malick** avant de coder, sauf s'il a écrit « sans validation » dans sa demande.
 
 ## 3. Réaliser
 - Tâche 🧾 : écris d'abord les tests des critères d'acceptation, lance-les et montre qu'ils échouent, puis implémente jusqu'à ce qu'ils passent.
@@ -27,7 +27,7 @@ Réalise la tâche **$ARGUMENTS** de `docs/08-PLAN.md`.
 - Écrans : compare avec la maquette (capture Playwright si utile).
 
 ## 5. Faire relire et finir
-- Lance `/revue`.
+- Lance `/revue` (seul moment où les relecteurs sont lancés pour cette tâche).
 - Coche la tâche dans `docs/08-PLAN.md` ; mets à jour les documents touchés.
 - Prépare la demande de fusion avec `.github/pull_request_template.md` et demande l'autorisation de pousser et de l'ouvrir.
 - Termine par un résumé pour Malick : ce qui a été fait, comment le vérifier lui-même en 2 minutes, ce qui reste ouvert.
