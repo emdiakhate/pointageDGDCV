@@ -1,0 +1,24 @@
+# Fins de ligne : LF partout, dans le dépôt comme dans le dossier de travail, quel que soit
+# le réglage core.autocrlf du poste. Un script .sh en CRLF casse les crochets, verifier.sh
+# et les conteneurs Linux.
+* text=auto eol=lf
+
+# Scripts lancés par Windows lui-même : CRLF obligatoire.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Fichiers binaires : jamais convertis ni comparés comme du texte.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.jar binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.xlsx binary
+*.docx binary

@@ -9,6 +9,10 @@ RACINE="$(cd "$(dirname "$0")/.." && pwd)"
 ECHEC=0
 etape() { echo; echo "=== $1 ==="; }
 
+etape "Garde-fous : crochet de protection + migrations existantes"
+bash "$RACINE/.claude/hooks/tests/proteger-fichiers.test.sh" || ECHEC=1
+bash "$RACINE/scripts/verifier-migrations.sh" || ECHEC=1
+
 if [ -x "$RACINE/backend/mvnw" ]; then
   cd "$RACINE/backend"
   if [ "$MODE" = "--rapide" ]; then

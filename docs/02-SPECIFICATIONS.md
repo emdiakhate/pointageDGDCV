@@ -68,7 +68,7 @@ Critères d'acceptation :
 - **EF-ACT-04** L'agent enregistre une **passkey** (vérification de l'utilisateur obligatoire). Écran « Téléphone enregistré » avec nom, service, horaires.
 - **EF-ACT-05** Si le téléphone ne permet pas de créer une passkey, l'agent choisit un **code PIN** à 4 chiffres (refus des suites évidentes : 0000, 1234…). Le téléphone reçoit un jeton d'appareil. Au pointage, le PIN remplace l'empreinte. Ces pointages portent `methode = PIN`. Blocage et révocation après échecs : RG-CTL-02.
 - **EF-ACT-06** Un agent a **un seul appareil actif**. Une nouvelle activation révoque l'ancienne passkey ou l'ancien jeton.
-- **EF-ACT-07** Un téléphone ne porte qu'**un seul agent** : à l'activation, le navigateur reçoit un identifiant d'appareil aléatoire (cookie technique), lié à cet agent. Une activation ou un pointage depuis un navigateur déjà lié à un autre agent est signalé au RH (« appareil partagé ») et le pointage passe en `A_VERIFIER` *(provisoire, Q27)*. Sans cette règle, un agent pourrait confier son code d'activation à un collègue, qui pointerait pour les deux.
+- **EF-ACT-07** Un téléphone ne porte qu'**un seul agent** : à l'activation, le navigateur reçoit un identifiant d'appareil aléatoire (cookie technique), lié à cet agent. Une activation ou un pointage depuis un navigateur déjà lié à un autre agent est signalé au RH (« appareil partagé ») et le pointage passe en `A_VERIFIER` *(décidé le 2026-12-17, Q27)*. Sans cette règle, un agent pourrait confier son code d'activation à un collègue, qui pointerait pour les deux.
 
 Critères d'acceptation :
 - Étant donné un code expiré ou déjà utilisé, quand l'agent le saisit, alors un message clair s'affiche et rien n'est créé.

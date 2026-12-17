@@ -13,6 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  garde-fous:
+    name: Garde-fous (crochet + migrations existantes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tests du crochet de protection
+        run: bash .claude/hooks/tests/proteger-fichiers.test.sh
+      - name: Aucune migration existante modifiée
+        run: bash scripts/verifier-migrations.sh origin/main
+
   detection:
     name: Détection des parties présentes
     runs-on: ubuntu-latest

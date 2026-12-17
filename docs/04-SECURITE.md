@@ -45,7 +45,7 @@ Référentiel : **OWASP ASVS niveau 2**, adapté. Chaque exigence `SEC-…` doit
 - SEC-AUT-05 Défis WebAuthn à usage unique, expirant en 2 minutes.
 - SEC-AUT-06 La session de consultation de l'agent (30 jours, EF-ACC-05) ne donne accès qu'en lecture à ses propres données ; elle ne suffit jamais pour pointer ; un défi WebAuthn vérifié pour consulter est refusé au pointage ; nouvel identifiant de session à chaque vérification ; cookie distinct de la session d'administration ; invalidée à la révocation de l'appareil, à la réinitialisation d'accès et à la désactivation.
 - SEC-AUT-07 Le RH ne génère un code d'activation que pour un agent sans appareil actif ; pour un agent qui en a un, seul l'ADMIN le peut (réinitialisation d'accès). Chaque génération et chaque activation sont journalisées, et l'ADMIN dispose d'une vue des activations récentes (qui a généré le code, quand, depuis quel appareil) pour repérer une activation anormale.
-- SEC-AUT-09 Un même navigateur ne porte qu'un seul agent : un pointage venant d'un appareil déjà lié à un autre agent est signalé au RH et passe en `A_VERIFIER` *(provisoire, Q27)*.
+- SEC-AUT-09 Un même navigateur ne porte qu'un seul agent : un pointage venant d'un appareil déjà lié à un autre agent est signalé au RH et passe en `A_VERIFIER` *(décidé le 2026-12-17, Q27)*.
 - SEC-AUT-08 Le complément d'un pointage (« arrivée ou départ ? », motif de départ) est gardé côté serveur, lié à la vérification déjà faite, valable 2 min, utilisable une seule fois ; aucun type envoyé par le téléphone n'est accepté sans question posée par le serveur.
 
 **Comptes d'administration**

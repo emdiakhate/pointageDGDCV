@@ -30,7 +30,7 @@ Base du dossier à déposer auprès de la Commission de protection des données 
 | Navigateur du téléphone (`user_agent`) | Support technique, analyse d'un pointage contesté | 12 mois *(provisoire, Q9)*, puis effacement |
 | Adresse IP des actions de l'agent dans le journal d'audit (activation, pointage) | Sécurité, preuve | **12 mois**, puis effacement de l'adresse |
 | Code d'activation (haché), dates d'expiration et d'utilisation, compteur d'échecs | Activer le téléphone ; bloquer les essais répétés | Effacé 30 jours après son utilisation, son remplacement ou son expiration *(provisoire, Q24)* |
-| Identifiant d'appareil (cookie technique aléatoire, stocké haché côté serveur) | Vérifier qu'un téléphone ne porte qu'un seul agent (EF-ACT-07) | Jusqu'à révocation de l'appareil ; effacé à l'anonymisation *(provisoire, Q27)* |
+| Identifiant d'appareil (cookie technique aléatoire, stocké haché côté serveur) | Vérifier qu'un téléphone ne porte qu'un seul agent (EF-ACT-07, Q27 décidée le 2026-12-17) | Jusqu'à révocation de l'appareil ; effacé à l'anonymisation |
 | Session de consultation (cookie technique lié à l'agent) | Consulter ses propres données | 30 jours au plus ; fermée à la révocation de l'appareil, à la réinitialisation d'accès ou à la désactivation |
 | Lieu et objet d'une sortie | Justifier l'absence du bureau | 5 ans |
 | Absences justifiées (journée ou demi-journée, type, commentaire, annulation et son motif) | Décompte mensuel | 5 ans |

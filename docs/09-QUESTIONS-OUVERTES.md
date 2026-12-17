@@ -30,7 +30,7 @@ Claude Code n'invente jamais de réponse à ces questions : il applique la valeu
 | Q24 | Durée de conservation des codes d'activation | Effacés 30 jours après utilisation, remplacement ou expiration | Propriétaire | Ouverte |
 | Q25 | Absence « Mission » annulée après avoir validé automatiquement des pointages extérieurs ; mission d'une demi-journée | Les pointages ne changent pas seuls : le RH les traite un par un par décision tracée ; une mission d'une demi-journée valide les pointages extérieurs de ce jour | Propriétaire / RH | Ouverte |
 | Q26 | Largeur des plages d'IP de site | `/32` en IPv4 par défaut ; plus large avec un motif ; jamais plus large que `/24` en IPv4 ni `/48` en IPv6 | Service informatique | Ouverte |
-| Q27 | Un même téléphone peut-il porter plusieurs agents ? (risque : un collègue active la passkey d'un absent sur son propre téléphone) | Non : identifiant d'appareil lié à un seul agent ; activation ou pointage depuis un appareil déjà lié à un autre agent → signalé « appareil partagé », pointage `A_VERIFIER` | Propriétaire / RH | Ouverte |
+| Q27 | Un même téléphone peut-il porter plusieurs agents ? (risque : un collègue active la passkey d'un absent sur son propre téléphone) | Non : identifiant d'appareil lié à un seul agent ; activation ou pointage depuis un appareil déjà lié à un autre agent → signalé « appareil partagé », pointage `A_VERIFIER` | Propriétaire / RH | Tranchée (2026-12-17) |
 
 ## Mesures à faire pendant la recette et le pilote
 
@@ -76,3 +76,4 @@ Claude Code n'invente jamais de réponse à ces questions : il applique la valeu
 | 2026-12-17 | API externe | Jamais d'IP ni de GPS |
 | 2026-12-17 | PIN faux répétés | Blocage progressif, puis révocation après 10 échecs ; le RH réactive |
 | 2026-12-17 | IP derrière Caddy | Seul l'en-tête posé par Caddy fait foi ; IPv6 gérée |
+| 2026-12-17 | Un téléphone pour plusieurs agents ? (Q27) | Non : un téléphone = un seul agent. Activation ou pointage depuis un appareil déjà lié à un autre agent → signalé « appareil partagé », pointage `A_VERIFIER` |
