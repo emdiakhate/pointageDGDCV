@@ -62,7 +62,11 @@ case "$COMPARE" in
     echo "Bloqué : dossier de secrets." >&2
     exit 2 ;;
   */db/migration/*)
-    if [ -e "$CANONIQUE" ]; then
+    # Existence vérifiée sans tenir compte de la casse, pour que la règle soit la même
+    # sous Windows (insensible) et sous Linux (sensible) : V1__init.sql bloque v1__INIT.SQL.
+    DOSSIER=${CANONIQUE%/*}
+    NOM=${CANONIQUE##*/}
+    if [ -e "$CANONIQUE" ] || { [ -d "$DOSSIER" ] && ls -A -- "$DOSSIER" | grep -qixF -- "$NOM"; }; then
       echo "Bloqué : une migration Flyway existante ne se modifie jamais. Crée une nouvelle migration (skill /migration)." >&2
       exit 2
     fi ;;
