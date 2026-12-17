@@ -9,7 +9,7 @@ Prépare la recette de la phase **$ARGUMENTS** dans `docs/recette/phase-$ARGUMEN
 
 1. Liste les tâches cochées de la phase dans `docs/08-PLAN.md` et leurs exigences.
 2. Pour chaque exigence visible par un utilisateur, écris un cas de recette numéroté :
-   - préparation (compte, heure, appareil : borne Android 7.1, Android ancien, Android récent, iPhone) ;
+   - préparation (compte, heure, appareil : borne Android 7.1.2, Android ancien, Android récent, iPhone) ;
    - étapes en langage simple, sans jargon ;
    - résultat attendu (texte exact affiché si possible) ;
    - case « OK / KO » et zone « remarque ».

@@ -8,12 +8,13 @@ Ce guide est pour toi, Malick : comment installer le projet, puis, étape par é
 
 À installer sur l'ordinateur où tu lances Claude Code :
 - Git et la ligne de commande GitHub (`gh`), connectée : `gh auth login`
-- Java 25 (Temurin), Node.js 22, Docker Desktop (pour Testcontainers et le lancement local), `jq`
+- Java 25 (Temurin), Node.js en version LTS (26 en décembre 2026), Docker Desktop (pour Testcontainers et le lancement local), `jq`
+- Sous Windows : le dépôt dans un chemin court et sans espace (ex. `C:\dev\pointageDGDCV`), sans fichier `CLAUDE.md` dans les dossiers parents
 - Claude Code, connecté à ton compte
 
 ## B. Créer le dépôt (une fois, 20 minutes)
 
-1. Sur GitHub : nouveau dépôt **privé** `badge-pro`. Copie dedans tout le contenu de ce dossier. Premier commit sur `main` : `docs: cadrage initial du projet`.
+1. Sur GitHub : nouveau dépôt **privé** `pointageDGDCV` (le produit s'appelle Badge Pro, le dépôt garde ce nom). Copie dedans tout le contenu de ce dossier. Premier commit sur `main` : `docs: cadrage initial du projet`.
 2. Dans *Settings › Branches*, protège `main` :
    - demande de fusion obligatoire ;
    - vérifications obligatoires : *Serveur (Java)*, *Écrans (TypeScript)*, *Détection de secrets* (elles apparaîtront après la première exécution) ;
@@ -81,7 +82,7 @@ Avant d'écrire la configuration, consulte avec Context7 la documentation de Spr
 ```
 - 1.2 :
 ```
-La page doit fonctionner sur le navigateur ancien de la tablette Android 7.1 (je te donnerai sa version exacte, relevée dans les réglages) : ES5 strict, XMLHttpRequest, pas de const/let ni de fonctions fléchées. Ajoute un test Playwright avec un user-agent Android 7 et vérifie que le code affiché est accepté par le serveur.
+La page doit fonctionner sur le navigateur ancien de la tablette Android 7.1.2 (je te donnerai la version exacte du navigateur, relevée dans les réglages) : ES5 strict, XMLHttpRequest, pas de const/let ni de fonctions fléchées. Ajoute un test Playwright avec un user-agent Android 7 et vérifie que le code affiché est accepté par le serveur.
 ```
 **Contrôle de fin de phase 1**
 ```
@@ -150,6 +151,7 @@ Puis `/tache 5.2` à `/tache 5.4` quand le serveur de production est disponible.
 4. Les verdicts des relecteurs sont favorables.
 5. Tu as fait le test « en 2 minutes ».
 6. Aucun fichier inattendu dans la liste des fichiers modifiés (surtout : migrations existantes, configuration de sécurité, workflows GitHub).
+7. **Parties sensibles** (sécurité, règles de pointage, migrations) : tu relis toi-même le code des fichiers que Claude liste dans la demande de fusion. Pour le reste, tu t'appuies sur les relecteurs automatiques.
 
 ## G. Bonnes pratiques avec Claude Code
 

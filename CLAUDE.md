@@ -2,7 +2,7 @@
 
 Pointage des agents de la Direction Générale du Cadre de Vie (Sénégal) : l'agent scanne le QR de la borne du hall avec son téléphone, confirme avec son empreinte (passkey), et son arrivée ou son départ est enregistré. RH, DG et comptabilité suivent et exploitent les données. **Application sensible** : les pointages servent à la paie et aux sanctions ; une première dans l'administration sénégalaise.
 
-Le propriétaire du produit (Malick) ne code pas : tu écris tout. Il valide chaque demande de fusion sur la base de ton résumé. Écris tes résumés et explications en français simple.
+Le propriétaire du produit (Malick) ne code pas sur ce projet : tu écris tout. Mais il est **développeur Java senior** : il relit lui-même le code des **parties sensibles** (sécurité, règles de pointage, migrations). Le reste repose sur les relecteurs automatiques (sous-agents, CI, CodeQL) et sur ton résumé. Dans chaque demande de fusion, indique si elle touche une partie sensible et liste les fichiers qu'il doit relire. Écris tes résumés et explications en français simple, et ne simplifie pas à l'excès les explications techniques des parties sensibles.
 
 ## Documents de référence (lis ceux qui concernent ta tâche avant de coder)
 
@@ -30,7 +30,9 @@ Le propriétaire du produit (Malick) ne code pas : tu écris tout. Il valide cha
 - Pour toute tâche marquée 🧾 : écris d'abord les tests des critères d'acceptation, vérifie qu'ils échouent, puis code.
 - Cite les identifiants (`EF-`, `RG-`, `SEC-`) dans les noms ou descriptions de tests et dans la demande de fusion.
 - Prouve ce que tu affirmes : montre la commande lancée et le résultat. Ne dis jamais « les tests passent » sans les avoir lancés.
-- Question non tranchée : applique la valeur provisoire de `09-QUESTIONS-OUVERTES.md`, rends-la paramétrable, signale-la. Nouvelle question : ajoute-la au tableau.
+- **Le plus simple d'abord** : priorité absolue à un pointage qui marche de bout en bout (borne → scan → empreinte ou PIN → enregistrement → visible côté RH). Ce qui n'y sert pas attend sa phase dans `08-PLAN.md`.
+- Question encore ouverte dans `09-QUESTIONS-OUVERTES.md` : applique sa valeur provisoire et signale-la. Détail non prévu par la doc : **n'ouvre pas de nouvelle question** ; prends la valeur la plus simple, note-la dans la demande de fusion (section « Valeurs les plus simples retenues ») et continue.
+- Relecteurs (sous-agents) : **une seule fois par tâche, en fin de tâche** (via `/revue`).
 - Choix technique non couvert par la doc : crée un ADR avec `/adr` avant de l'appliquer. Nouvelle dépendance : ADR obligatoire.
 - Avant d'ouvrir une demande de fusion : `/revue`. Ne fusionne jamais toi-même dans `main`.
 
@@ -43,7 +45,7 @@ Le propriétaire du produit (Malick) ne code pas : tu écris tout. Il valide cha
 5. **Aucune donnée biométrique**, aucune donnée personnelle hors de la liste de `05-DONNEES-PERSONNELLES.md`.
 6. **Aucun secret ni donnée sensible** dans le code, les logs, les messages d'erreur ou les commits.
 7. **Migrations Flyway** : jamais modifier une migration existante ; toujours additives (skill `/migration`).
-8. Les positions GPS ne sortent que vers les rôles RH et ADMIN.
+8. Les positions GPS et les adresses IP ne sortent que vers les rôles RH et ADMIN ; jamais dans l'API externe ni dans les exports.
 
 ## Conventions
 
@@ -56,8 +58,9 @@ Le propriétaire du produit (Malick) ne code pas : tu écris tout. Il valide cha
 
 ## Pièges connus
 
-- **Borne** (`frontend/public/borne/`) : tablette Android 7.1, navigateur ancien. ES5 uniquement, pas de build, `XMLHttpRequest`, aucune bibliothèque chargée depuis Internet.
+- **Borne** (`frontend/public/borne/`) : tablette Android 7.1.2, navigateur ancien. N'affiche aucun nom (initiales et heure seulement) ni aucun code en clair. ES5 uniquement, pas de build, `XMLHttpRequest`, aucune bibliothèque chargée depuis Internet.
 - **Spring Security 7** : la configuration des passkeys (`spring-security-webauthn`) et le MFA (`@EnableMultiFactorAuthentication`) ont changé par rapport à la version 6. Vérifie avec Context7 (`use context7`) avant d'écrire la configuration.
 - **Passkeys liées au domaine** (`RP_ID`) : celles créées en local ou en test ne marchent pas ailleurs. C'est normal.
 - **Tests de passkeys** : authentificateur virtuel Playwright (`e2e/helpers/authentificateur.ts`).
 - **Heure en bout en bout** : profil `e2e` uniquement (voir ADR-0006).
+- **Adresse IP du client** : seul l'en-tête posé par Caddy fait foi, et seulement s'il vient de Caddy ; comparer aux plages CIDR du site en IPv4 et IPv6 (03-ARCHITECTURE §5.6).

@@ -12,5 +12,6 @@ Fais la revue de la branche courante avant sa demande de fusion.
    - `gardien-donnees` si une donnée personnelle, un export, un log, l'API ou un droit d'accès change ;
    - `controleur-metier` si la tâche est marquée 🧾 ou touche un package `regles`.
    Lance-les en parallèle.
-3. Corrige tous les points **Bloquant** et **Important** ; relance les relecteurs concernés jusqu'à leur verdict favorable. Pour un point que tu ne corriges pas, explique pourquoi.
+   Les relecteurs ne sont lancés **qu'une fois par tâche**, ici, en fin de tâche.
+3. Corrige tous les points **Bloquant** et **Important**, sans relancer les relecteurs : liste dans la demande de fusion chaque point et sa correction. Pour un point que tu ne corriges pas, explique pourquoi. Un point qui demande une décision non prévue par la doc : prends la solution la plus simple et note-la.
 4. Rédige la description de la demande de fusion en suivant `.github/pull_request_template.md` : en français simple, avec les exigences couvertes, les tests ajoutés, les verdicts des relecteurs, et « comment vérifier en 2 minutes ».

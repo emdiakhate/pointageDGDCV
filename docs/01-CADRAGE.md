@@ -1,7 +1,7 @@
 # 01 · Cadrage du projet Badge Pro
 
 Document de référence. En cas de doute sur le périmètre, ce document fait foi.
-Version 1.0 · 17 décembre 2026 · Auteur et propriétaire du produit : Elhadji Malick Diakhate
+Version 1.1 · 17 décembre 2026 (décisions du cadrage v2) · Auteur et propriétaire du produit : Elhadji Malick Diakhate
 
 ## 1. Contexte
 
@@ -43,7 +43,7 @@ Le produit appartient à son auteur (Elhadji Malick Diakhate), qui le met gratui
 ### Hors périmètre de la V1 (mais l'architecture doit le permettre)
 - **Agents de terrain** (programme Emploi des jeunes, environ 2000 agents, plusieurs sites) : le modèle de données gère dès la V1 plusieurs **sites** et plusieurs **points de pointage** ; le parcours terrain sera développé ensuite.
 - Profil Chef de service actif (modélisé, désactivé).
-- Notifications de rappel.
+- Notifications (rappel aux non-pointés, alerte de départ non pointé) : **aucune notification en V1**.
 
 ### Exclu
 - Plusieurs institutions dans la même installation (une installation = une institution).
@@ -67,9 +67,9 @@ Le produit appartient à son auteur (Elhadji Malick Diakhate), qui le met gratui
 
 - **Légales** : loi n° 2008-12 sur les données personnelles (déclaration ou demande d'autorisation à la CDP avant la généralisation) ; loi de 2026 sur la sécurité numérique, qui imposerait l'hébergement des données publiques au Sénégal (à confirmer par un juriste). Note de service du DG et information écrite des agents avant la mise en service.
 - **Hébergement** : prototype sur un serveur simple hors du Sénégal, avec des volontaires informés ; **production hébergée au Sénégal** (serveur interne de la DGCV demandé, sinon hébergeur national).
-- **Matériel** : borne = tablette Android 7.1, 2 Go de RAM, tactile. Téléphones des agents très variés, y compris anciens.
-- **Réseau** : le bureau dispose d'une IP publique fixe.
-- **Équipe** : le code est écrit par Claude Code ; le propriétaire valide ; l'équipe du service informatique maintient.
+- **Matériel** : borne = tablette Android 7.1.2, 2 Go de RAM, tactile. Téléphones des agents très variés, y compris anciens.
+- **Réseau** : le bureau dispose d'une IP publique fixe. Le Wi-Fi du bureau n'est **pas accessible à tous les agents** : le GPS sert de secours, et des pointages « à vérifier » sont acceptés au début (mesure pendant le pilote).
+- **Équipe** : le code est écrit par Claude Code. Le propriétaire, développeur Java senior, relit lui-même les parties sensibles (sécurité, règles de pointage, migrations) et valide chaque demande de fusion ; le reste repose sur les relecteurs automatiques. L'équipe du service informatique maintient.
 - **Calendrier** : pilote opérationnel en un mois ; généralisation après la déclaration CDP.
 - **Pas d'audit de sécurité externe prévu** : la sécurité repose sur les contrôles automatiques, les relectures indépendantes et un scan de vulnérabilités avant le pilote.
 
@@ -82,5 +82,7 @@ Le produit appartient à son auteur (Elhadji Malick Diakhate), qui le met gratui
 | Contestation d'une retenue sur salaire | Journal infalsifiable, détail jour par jour, motif de chaque correction |
 | Fuite de données (positions, présences) | Accès restreints, chiffrement, journal, durées de conservation, hébergement national |
 | Borne en panne ou hors réseau | QR calculé localement ; secours : pointage extérieur validé ou pointage assisté |
+| Navigateur ancien de la borne (Android 7.1.2, magasin de certificats figé) : un changement futur de la chaîne de certificats Let's Encrypt pourrait rendre le site inaccessible depuis la borne | Version 7.1.2 confirmée (certificat actuel accepté) ; vérification de la borne après chaque renouvellement ; alerte si la borne n'appelle plus le serveur (07-EXPLOITATION) ; plan B : autre navigateur ou autre tablette |
+| Wi-Fi du bureau non accessible à tous : beaucoup de « à vérifier » | GPS en secours ; taux mesuré pendant le pilote ; ajustement des plages d'IP ou du Wi-Fi ensuite |
 | Rejet par les agents | Information, rapidité du geste, transparence (chaque agent voit ses propres données) |
 | Dépendance à une seule personne | Documentation, décisions d'architecture écrites, code testé |

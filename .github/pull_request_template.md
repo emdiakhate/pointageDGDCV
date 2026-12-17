@@ -27,4 +27,6 @@
 
 ## Questions ouvertes ou valeurs provisoires utilisées
 
+## Valeurs les plus simples retenues (détails non prévus par la doc)
+
 ## Comment vérifier en 2 minutes
