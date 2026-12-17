@@ -27,8 +27,9 @@
       "Bash(ssh *)"
     ],
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
       "Read(./deploy/secrets/**)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",

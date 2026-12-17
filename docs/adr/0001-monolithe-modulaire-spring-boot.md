@@ -4,7 +4,7 @@
 - Date : 2026-12-17
 
 ## Contexte
-Application sensible pour une administration publique, maintenue sur plusieurs années par le service informatique de la DGCV, réutilisable par d'autres institutions, hébergée en production au Sénégal sur un serveur classique. Le code est écrit par Claude Code ; le propriétaire du produit est développeur Java/Spring senior et doit pouvoir relire et auditer le code. Volume modeste (150 agents, puis environ 2000 agents de terrain).
+Application sensible pour une administration publique, maintenue sur plusieurs années par le service informatique de la DGCV, réutilisable par d'autres institutions, hébergée en production au Sénégal sur un serveur classique. Le code est écrit par Claude Code. Le propriétaire du produit ne code pas sur ce projet, mais il est développeur Java/Spring senior : il relit lui-même les parties sensibles (sécurité, règles de pointage, migrations) ; le reste repose sur les relecteurs automatiques (sous-agents de relecture, intégration continue, CodeQL). Volume modeste (150 agents, puis environ 2000 agents de terrain).
 
 ## Décision
 - Serveur : **Java 25, Spring Boot 4.2, Spring Security 7.2, Spring Modulith 2.2, PostgreSQL**, organisé en modules métier dont les frontières sont vérifiées automatiquement.
@@ -18,6 +18,6 @@ Application sensible pour une administration publique, maintenue sur plusieurs a
 
 ## Conséquences
 - Sécurité robuste et éprouvée (passkeys et double authentification intégrées à Spring Security 7).
-- Le propriétaire peut auditer le code serveur.
+- Le propriétaire peut relire lui-même le code serveur des parties sensibles, écrit dans le langage qu'il maîtrise (Java/Spring). Les écrans (TypeScript) reposent davantage sur les relecteurs automatiques.
 - Deux langages (Java, TypeScript) à maintenir, mais une seule application à déployer.
 - Spring Boot 4.2 est supporté jusqu'à fin 2027 : prévoir la montée vers la version suivante dans la maintenance annuelle.

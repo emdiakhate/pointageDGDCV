@@ -6,7 +6,7 @@ Principe : **une règle de gestion sans test n'existe pas.** Les tests des règl
 
 | Niveau | Outil | Ce qu'on teste | Quand |
 |---|---|---|---|
-| Unitaire (domaine) | JUnit 5 + AssertJ, `Clock` fixe | RG-TYP, RG-RET, RG-DEP, RG-CTL, RG-MOI, RG-CON, code QR (vecteurs RFC 4226/6238), distance GPS, appartenance IP | À chaque modification ; doit tourner en moins de 30 s |
+| Unitaire (domaine) | JUnit 5 + AssertJ, `Clock` fixe | RG-TYP, RG-RET, RG-DEP, RG-CTL, RG-ABS, RG-HOR-03, RG-COR-04, RG-MOI, RG-CON, code QR (vecteurs RFC 4226/6238), distance GPS, appartenance IP | À chaque modification ; doit tourner en moins de 30 s |
 | Module | Spring Modulith `@ApplicationModuleTest` + Testcontainers PostgreSQL | Chaque module isolé, ses événements, ses requêtes | À chaque build |
 | Architecture | `ModularityTests` (Modulith) + ArchUnit | Frontières entre modules ; interdiction de `Instant.now()` hors `Clock` ; aucune classe `internal` utilisée ailleurs | À chaque build |
 | Intégration HTTP | `@SpringBootTest` + MockMvc + Testcontainers | Routes, sécurité, **matrice des droits** (chaque route × chaque rôle), CSRF, en-têtes | À chaque build |
@@ -28,13 +28,15 @@ Principe : **une règle de gestion sans test n'existe pas.** Les tests des règl
 1. Activation par passkey, puis par PIN (téléphone sans passkey).
 2. Arrivée à l'heure (07:58), arrivée dans la tolérance (08:20), arrivée en retard (08:41 → 11 min).
 3. Code expiré (plus de 40 s) refusé ; anti-doublon (2 scans à 1 min d'écart).
-4. Départ normal (17:06), départ entre 16:45 et 17:00 signalé, départ à 16:10 avec motif → `A_VERIFIER`.
-5. Pointage hors réseau sans GPS → `A_VERIFIER` ; avec GPS à 40 m → `VALIDE`.
+4. Départ normal (17:06), départ entre 16:45 et 17:00 signalé, départ à 16:10 avec motif → `A_VERIFIER`. Premier pointage à 14:00 → question « arrivée ou départ ? » → « départ » → arrivée manquante, `A_VERIFIER`.
+5. Pointage hors réseau sans GPS → `A_VERIFIER` ; avec GPS à 40 m → `VALIDE` ; IP du site en IPv6 → `VALIDE` sans GPS ; faux en-tête d'adresse IP envoyé par le téléphone → ignoré.
 6. Pointage extérieur → validation par le RH → visible validé chez l'agent.
 7. Ajout d'un pointage oublié et pointage assisté par le RH, avec motif.
 8. Connexion admin : mot de passe seul refusé, mot de passe + passkey accepté.
-9. Droits : un DG ne peut pas valider ; la compta ne voit que les états transmis ; un agent ne voit pas l'admin.
-10. État mensuel : validation bloquée tant qu'un pointage est à traiter ; mois validé verrouillé ; export Excel conforme.
+9. Droits : un DG ne peut pas valider ; la compta ne voit que les états transmis ; un agent ne voit pas l'admin ; le RH voit l'état des bornes mais ne peut pas les modifier.
+10. État mensuel : validation bloquée tant qu'un pointage est à traiter ; mois validé verrouillé ; export Excel conforme ; réouverture avec motif → version 2 de l'export, version 1 toujours consultable.
+11. PIN : 10 PIN faux → jeton révoqué ; nouveau code d'activation remis par le RH → l'agent pointe à nouveau.
+12. Borne : le flux n'affiche que des initiales et l'heure (« M.D. · Pointage reçu — 08:12 ») ; le lien d'installation ne sert qu'une fois.
 
 ## 4. Outils de test
 

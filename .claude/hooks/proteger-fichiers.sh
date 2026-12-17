@@ -3,6 +3,9 @@
 # Sortie 2 = action refusée ; le message sur stderr est renvoyé à Claude.
 INPUT=$(cat)
 FICHIER=$(printf '%s' "$INPUT" | jq -er '.tool_input.file_path // ""') || { echo "Bloqué : entrée du hook illisible." >&2; exit 2; }
+# Sous Windows, les chemins arrivent avec des barres obliques inverses : on les normalise
+# pour que les motifs ci-dessous s'appliquent aussi (sinon C:\…\.env passerait).
+FICHIER=${FICHIER//\\//}
 
 case "$FICHIER" in
   */.env|*/.env.*)
