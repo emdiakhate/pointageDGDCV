@@ -1,7 +1,6 @@
 ---
 name: revue
 description: Revue complète avant une demande de fusion - vérification, relectures indépendantes par les sous-agents (sécurité, données, métier), et rédaction du résumé de la demande de fusion.
-disable-model-invocation: true
 ---
 
 Fais la revue de la branche courante avant sa demande de fusion.

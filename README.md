@@ -26,8 +26,6 @@ cp .env.example deploy/.env      # puis renseigner les mots de passe
 docker compose -f deploy/compose.yaml up --build
 ```
 
-Puis ouvrir http://localhost:8080 (agent), http://localhost:8080/admin (administration), http://localhost:8080/borne/ (borne). Ces deux dernières adresses arrivent avec leurs tâches du plan.
-
-Si le port 8080 est déjà pris sur le poste : `BADGEPRO_PORT=18080 docker compose -f deploy/compose.yaml up --build`.
+Puis ouvrir http://localhost:18080 (agent), http://localhost:18080/admin (administration), http://localhost:18080/borne/ (borne). Ces deux dernières adresses arrivent avec leurs tâches du plan. Le port est celui de `BADGEPRO_PORT` dans `deploy/.env` (8080 sans `.env`).
 
 Développer les écrans avec rechargement immédiat : `cd backend && ./mvnw spring-boot:run`, puis, dans un autre terminal, `cd frontend && npm run dev` (les appels à `/api` sont transmis au serveur sur le port 8080).

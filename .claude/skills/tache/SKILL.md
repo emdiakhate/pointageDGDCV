@@ -30,4 +30,4 @@ Réalise la tâche **$ARGUMENTS** de `docs/08-PLAN.md`.
 - Lance `/revue` (seul moment où les relecteurs sont lancés pour cette tâche).
 - Coche la tâche dans `docs/08-PLAN.md` ; mets à jour les documents touchés.
 - Prépare la demande de fusion avec `.github/pull_request_template.md` et demande l'autorisation de pousser et de l'ouvrir.
-- Termine par un résumé pour Malick : ce qui a été fait, comment le vérifier lui-même en 2 minutes, ce qui reste ouvert.
+- Termine par un résumé pour Malick : ce qui a été fait, comment le vérifier lui-même en 2 minutes (commandes PowerShell, son terminal ; voir `docs/00-GUIDE-PILOTAGE.md` §A), ce qui reste ouvert.
