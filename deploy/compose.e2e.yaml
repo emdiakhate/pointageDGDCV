@@ -1,6 +1,9 @@
 # Surcharge pour les tests de bout en bout (intégration continue), sans fichier .env :
 #   docker compose -f deploy/compose.yaml -f deploy/compose.e2e.yaml up -d --build --wait
 # Valeurs jetables, pour une base de test détruite à la fin du job. Jamais en prototype ni en production.
+# Projet distinct : ses conteneurs et ses volumes ne touchent jamais la base de développement du poste.
+name: badge-pro-e2e
+
 services:
   postgres:
     environment:

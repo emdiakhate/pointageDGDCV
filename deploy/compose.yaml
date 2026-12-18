@@ -1,18 +1,22 @@
 # Badge Pro en local, sur le prototype et en production (ADR-0005).
-#   cp .env.example .env   (à la racine du dépôt, puis renseigner les mots de passe)
+#   cp .env.example deploy/.env   (puis renseigner les mots de passe ; jamais commité)
 #   docker compose -f deploy/compose.yaml up --build
 # Puis ouvrir http://localhost:8080
 #
-# Compose ne lit pas automatiquement le .env de la racine (il le cherche à côté de ce fichier) :
-# chaque service le charge donc avec env_file.
+# Compose lit automatiquement le .env placé à côté de ce fichier (deploy/.env) pour remplacer les ${…}.
+# Chaque service ne reçoit QUE ses propres variables, listées une par une (jamais tout le .env) :
+# l'application ne connaît pas le mot de passe du superutilisateur PostgreSQL, et PostgreSQL
+# ne connaît ni la clé de chiffrement des bornes ni le mot de passe initial de l'ADMIN.
 name: badge-pro
 
 services:
   postgres:
     image: postgres:18
-    env_file:
-      - path: ../.env
-        required: false
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-badgepro}
+      POSTGRES_USER: ${POSTGRES_USER:-badgepro_admin}
+      # Vide (valeur de .env.example) : PostgreSQL refuse de s'initialiser.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     volumes:
       # Depuis PostgreSQL 18, le volume se monte sur /var/lib/postgresql (et plus sur .../data).
       - donnees-postgres:/var/lib/postgresql
@@ -27,9 +31,10 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    env_file:
-      - path: ../.env
-        required: false
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      # Les variables BADGEPRO_… (base, clé de chiffrement, premier ADMIN) s'ajoutent ici une par une
+      # avec la tâche qui les utilise.
     # Aucun « ports: » : l'application n'est joignable qu'à travers Caddy (03-ARCHITECTURE §5.6, SEC-QR-04).
     expose:
       - "8080"
@@ -41,8 +46,9 @@ services:
   caddy:
     image: caddy:2
     ports:
-      # Port du poste ou du serveur ; changer s'il est déjà pris : BADGEPRO_PORT=8090 docker compose …
-      - "${BADGEPRO_PORT:-8080}:8080"
+      # Par défaut, joignable seulement depuis le poste lui-même (127.0.0.1).
+      # Port déjà pris : BADGEPRO_PORT=18080 docker compose … ; le prototype fixera l'écoute et les ports 80/443.
+      - "${BADGEPRO_ECOUTE:-127.0.0.1}:${BADGEPRO_PORT:-8080}:8080"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - donnees-caddy:/data

@@ -24,10 +24,10 @@ RUN --mount=type=cache,target=/root/.m2 \
 
 # 3. Exécution : JRE seul, utilisateur sans droits.
 FROM eclipse-temurin:25-jre
-RUN groupadd --system badgepro && useradd --system --gid badgepro --no-create-home badgepro
+RUN groupadd --system --gid 10001 badgepro && useradd --system --uid 10001 --gid badgepro --no-create-home badgepro
 WORKDIR /application
 COPY --from=serveur /serveur/application.jar application.jar
-USER badgepro
+USER 10001:10001
 EXPOSE 8080
 # L'image n'a ni curl ni wget : la sonde passe par bash (/dev/tcp).
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=5 \

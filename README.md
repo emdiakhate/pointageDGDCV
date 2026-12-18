@@ -22,7 +22,7 @@ Pointage du personnel par QR code et empreinte digitale (passkey), pour la Direc
 Prérequis : Docker. Pour développer : Java 25 et Node 26.
 
 ```
-cp .env.example .env      # puis renseigner les mots de passe
+cp .env.example deploy/.env      # puis renseigner les mots de passe
 docker compose -f deploy/compose.yaml up --build
 ```
 

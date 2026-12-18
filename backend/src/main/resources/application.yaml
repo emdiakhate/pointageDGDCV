@@ -6,6 +6,9 @@ spring:
 management:
   endpoints:
     web:
+      # Pas de page de découverte /actuator : elle listerait les points de supervision.
+      discovery:
+        enabled: false
       exposure:
         include: health
   endpoint:
