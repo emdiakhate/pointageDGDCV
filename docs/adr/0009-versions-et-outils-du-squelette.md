@@ -39,6 +39,7 @@ Le tableau de 03-ARCHITECTURE §2 donne des versions cibles. À la tâche 0.1, o
 
 ## Conséquences
 - `./mvnw verify` ne construit pas les écrans : l'application lancée par `./mvnw spring-boot:run` sert l'API seule. Pour travailler les écrans, on utilise `npm run dev` (proxy vers le port 8080). L'image Docker, elle, contient tout.
+- La distribution Maven téléchargée par le wrapper est vérifiée par son empreinte SHA-256 (`distributionSha256Sum`), celle de l'archive `.zip`, seul format que `mvnw.cmd` sait lire. Sous Linux, `mvnw` ne prend le `.zip` que si `unzip` est installé (sinon il prend le `.tar.gz`, et la vérification échoue) : l'étape de construction du Dockerfile installe donc `unzip`, et un poste Linux doit l'avoir.
 - L'image d'exécution (`eclipse-temurin:25-jre`, Ubuntu) n'a ni `curl` ni `wget` : la sonde de santé du conteneur passe par `bash` (`/dev/tcp`), sans outil ajouté.
 - Montées de version à surveiller (Dependabot) : TypeScript 7 quand typescript-eslint le prendra en charge ; Spring Boot 4.2 supporté jusqu'à fin 2027 (ADR-0001).
 - Ces versions remplacent les cibles du tableau de 03-ARCHITECTURE §2, mis à jour dans la même demande de fusion.

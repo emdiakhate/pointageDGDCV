@@ -13,6 +13,11 @@ RUN npm run build
 # 2. Serveur : les écrans compilés deviennent les ressources statiques servies par Spring Boot.
 #    Les tests tournent dans l'intégration continue (./mvnw verify), pas ici.
 FROM eclipse-temurin:25-jdk AS serveur
+# unzip : sans lui, le wrapper Maven prend l'archive .tar.gz, dont l'empreinte diffère de celle
+# du .zip vérifiée par distributionSha256Sum (le .zip est le seul format que mvnw.cmd sait lire).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends unzip \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /serveur
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn
