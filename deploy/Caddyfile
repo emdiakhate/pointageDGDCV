@@ -1,0 +1,7 @@
+# Seul point d'entrée de Badge Pro (03-ARCHITECTURE §5.6).
+# Local : HTTP sur le port 8080. Le domaine et le HTTPS automatique viendront avec le déploiement
+# du prototype (Q3, Q4) ; l'en-tête d'adresse IP réelle et les journaux, à la tâche 0.3.
+:8080 {
+	encode zstd gzip
+	reverse_proxy app:8080
+}

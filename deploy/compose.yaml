@@ -1,0 +1,58 @@
+# Badge Pro en local, sur le prototype et en production (ADR-0005).
+#   cp .env.example .env   (à la racine du dépôt, puis renseigner les mots de passe)
+#   docker compose -f deploy/compose.yaml up --build
+# Puis ouvrir http://localhost:8080
+#
+# Compose ne lit pas automatiquement le .env de la racine (il le cherche à côté de ce fichier) :
+# chaque service le charge donc avec env_file.
+name: badge-pro
+
+services:
+  postgres:
+    image: postgres:18
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      # Depuis PostgreSQL 18, le volume se monte sur /var/lib/postgresql (et plus sur .../data).
+      - donnees-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    # Aucun « ports: » : l'application n'est joignable qu'à travers Caddy (03-ARCHITECTURE §5.6, SEC-QR-04).
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      # Port du poste ou du serveur ; changer s'il est déjà pris : BADGEPRO_PORT=8090 docker compose …
+      - "${BADGEPRO_PORT:-8080}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - donnees-caddy:/data
+      - config-caddy:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  donnees-postgres:
+  donnees-caddy:
+  config-caddy:

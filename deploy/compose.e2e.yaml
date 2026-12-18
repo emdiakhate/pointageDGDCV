@@ -1,0 +1,14 @@
+# Surcharge pour les tests de bout en bout (intégration continue), sans fichier .env :
+#   docker compose -f deploy/compose.yaml -f deploy/compose.e2e.yaml up -d --build --wait
+# Valeurs jetables, pour une base de test détruite à la fin du job. Jamais en prototype ni en production.
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: badgepro
+      POSTGRES_USER: badgepro_admin
+      POSTGRES_PASSWORD: e2e-jetable
+
+  app:
+    environment:
+      # Profil e2e : seul profil où l'heure pourra être fixée par les tests (ADR-0006).
+      SPRING_PROFILES_ACTIVE: e2e
