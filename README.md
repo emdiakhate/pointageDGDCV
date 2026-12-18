@@ -19,9 +19,15 @@ Pointage du personnel par QR code et empreinte digitale (passkey), pour la Direc
 
 ## Lancer en local
 
+Prérequis : Docker. Pour développer : Java 25 et Node 26.
+
 ```
-cp .env.example .env
+cp .env.example .env      # puis renseigner les mots de passe
 docker compose -f deploy/compose.yaml up --build
 ```
 
-Puis ouvrir http://localhost:8080 (agent), http://localhost:8080/admin (administration), http://localhost:8080/borne/ (borne).
+Puis ouvrir http://localhost:8080 (agent), http://localhost:8080/admin (administration), http://localhost:8080/borne/ (borne). Ces deux dernières adresses arrivent avec leurs tâches du plan.
+
+Si le port 8080 est déjà pris sur le poste : `BADGEPRO_PORT=18080 docker compose -f deploy/compose.yaml up --build`.
+
+Développer les écrans avec rechargement immédiat : `cd backend && ./mvnw spring-boot:run`, puis, dans un autre terminal, `cd frontend && npm run dev` (les appels à `/api` sont transmis au serveur sur le port 8080).
