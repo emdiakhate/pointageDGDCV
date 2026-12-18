@@ -12,6 +12,39 @@ Ce guide est pour toi, Malick : comment installer le projet, puis, étape par é
 - Sous Windows : le dépôt dans un chemin court et sans espace (ex. `C:\dev\pointageDGDCV`), sans fichier `CLAUDE.md` dans les dossiers parents
 - Claude Code, connecté à ton compte
 
+### Commandes utiles (PowerShell)
+
+Toutes les commandes se tapent dans PowerShell, depuis le dossier du dépôt (`cd C:\dev\pointageDGDCV`). Dans PowerShell 5.1, `&&` n'existe pas : une commande par ligne (ou `;`). Une variable d'environnement se pose avec `$env:NOM = "valeur"` et vaut pour toute la fenêtre.
+
+Préparer les secrets (une fois) : copie le modèle, puis ouvre `deploy\.env` et renseigne les mots de passe, la clé et ton adresse e-mail. Ce fichier n'est jamais commité et Claude ne peut pas le lire.
+```powershell
+Copy-Item .env.example deploy\.env
+notepad deploy\.env
+```
+
+Lancer, regarder, arrêter l'application (port 18080, celui de `deploy\.env`) :
+```powershell
+docker compose -f deploy/compose.yaml up -d --build --wait
+Start-Process http://localhost:18080
+Invoke-RestMethod http://localhost:18080/actuator/health    # doit afficher status : UP
+docker compose -f deploy/compose.yaml down
+```
+
+Tout vérifier (le script est en bash : `bash` est celui de Git ; `(Get-Command bash).Source` doit afficher `C:\Program Files\Git\...`) :
+```powershell
+bash scripts/verifier.sh
+```
+
+Tests de bout en bout : l'application de test tourne à part (projet `badge-pro-e2e`, base jetable), puis on l'arrête en effaçant sa base :
+```powershell
+$env:BADGEPRO_PORT = "18080"
+$env:BADGEPRO_E2E_ADRESSE = "http://localhost:18080"
+docker compose -f deploy/compose.yaml -f deploy/compose.e2e.yaml up -d --build --wait
+bash scripts/verifier.sh --e2e
+docker compose -f deploy/compose.yaml -f deploy/compose.e2e.yaml down -v
+```
+La base de test et celle de développement ne peuvent pas tourner en même temps sur le même port : arrête l'une avant de lancer l'autre.
+
 ## B. Créer le dépôt (une fois, 20 minutes)
 
 1. Sur GitHub : nouveau dépôt **privé** `pointageDGDCV` (le produit s'appelle Badge Pro, le dépôt garde ce nom). Copie dedans tout le contenu de ce dossier. Premier commit sur `main` : `docs: cadrage initial du projet`.
@@ -47,7 +80,7 @@ Réponds à ses questions, corrige les documents si besoin (demande-lui de le fa
 2. `/tache <id>` (ex. `/tache 0.1`).
 3. Claude présente son plan → tu le lis (2 minutes) → « OK » ou corrections.
 4. Claude code, teste, fait relire, prépare la demande de fusion → il te demande l'autorisation de pousser : accepte.
-5. Sur GitHub : lis le résumé, regarde que la CI est verte, fais le test « en 2 minutes » → **Merge**.
+5. Sur GitHub : lis le résumé, regarde que la CI est verte, fais le test « en 2 minutes » (ses commandes sont en PowerShell) → **Merge**.
 6. Si Claude se trompe deux fois sur la même chose : demande-lui d'ajouter la règle dans `CLAUDE.md`.
 
 Pour les tâches simples, tu peux écrire `/tache 0.6 sans validation` : il ne s'arrêtera pas après le plan.
@@ -61,7 +94,7 @@ Pour les tâches simples, tu peux écrire `/tache 0.6 sans validation` : il ne s
 **0.1**
 ```
 /tache 0.1
-Points d'attention : Spring Boot 4.2 et Java 25 (vérifie les versions exactes et les plugins avec Context7) ; une seule image Docker qui sert l'API, les écrans compilés et la page de la borne ; utilisateur non root dans l'image ; compose.yaml avec PostgreSQL 17 et un utilisateur applicatif distinct du propriétaire de la base.
+Points d'attention : Spring Boot 4.2 et Java 25 (vérifie les versions exactes et les plugins avec Context7) ; une seule image Docker qui sert l'API, les écrans compilés et la page de la borne ; utilisateur non root dans l'image ; compose.yaml avec PostgreSQL 18 et un utilisateur applicatif distinct du propriétaire de la base.
 ```
 **0.2 à 0.6** : `/tache 0.2`, puis `/tache 0.3`, etc. Pour la 0.4, ajoute :
 ```
@@ -160,4 +193,4 @@ Puis `/tache 5.2` à `/tache 5.4` quand le serveur de production est disponible.
 - **Ne valide pas un plan que tu ne comprends pas** : demande « explique-moi ce point simplement ».
 - **Quand une règle métier change** : modifie d'abord `docs/02-SPECIFICATIONS.md` (ou demande-le), puis lance la tâche.
 - **Quand une décision tombe** (question ouverte tranchée) : mets à jour `docs/09-QUESTIONS-OUVERTES.md` et dis-le à Claude.
-- **Ne donne jamais** de mot de passe, de clé ou de secret dans la conversation : ils vont dans `.env` (que Claude ne peut pas lire) ou dans les secrets du serveur.
+- **Ne donne jamais** de mot de passe, de clé ou de secret dans la conversation : ils vont dans `deploy\.env` (que Claude ne peut pas lire) ou dans les secrets du serveur.

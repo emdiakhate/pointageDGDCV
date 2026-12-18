@@ -1,0 +1,11 @@
+# Contexte de construction de deploy/Dockerfile (racine du dépôt) : seulement les sources utiles.
+**/.env
+**/.env.*
+deploy/secrets/
+.git/
+**/node_modules/
+backend/target/
+frontend/dist/
+e2e/
+docs/
+.claude/

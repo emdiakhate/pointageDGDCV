@@ -18,7 +18,7 @@ Calendrier visé : **pilote opérationnel à J+30**.
 
 ## Phase 0 · Fondations (J1 à J3)
 
-- [ ] **0.1** Squelette du dépôt : `backend/` Spring Boot 4.2 + Java 25 (Maven wrapper, Spotless, JaCoCo), `frontend/` React + Vite + TS strict + Tailwind, `e2e/` Playwright, `deploy/` (Dockerfile multi-étapes, compose.yaml avec PostgreSQL, Caddyfile), `scripts/verifier.sh`. L'application démarre et sert une page d'accueil.
+- [x] **0.1** Squelette du dépôt : `backend/` Spring Boot 4.2 + Java 25 (Maven wrapper, Spotless, JaCoCo), `frontend/` React + Vite + TS strict + Tailwind, `e2e/` Playwright, `deploy/` (Dockerfile multi-étapes, compose.yaml avec PostgreSQL, Caddyfile), `scripts/verifier.sh`. L'application démarre et sert une page d'accueil.
 - [ ] **0.2** Modules Spring Modulith vides (liste de 03-ARCHITECTURE §3) + `ModularityTests` + règles ArchUnit (dont l'interdiction de lire l'heure hors `Clock`).
 - [ ] **0.3** 🔒 Socle de sécurité : refus par défaut, en-têtes (SEC-WEB-02), CSRF (SEC-WEB-03), gestion des erreurs génériques (SEC-WEB-04), logs JSON sans données sensibles, adresse IP réelle derrière Caddy en IPv4 et IPv6 (SEC-QR-04).
 - [ ] **0.4** 🧾 Schéma **minimal du pointage** en migrations Flyway : `service`, `agent`, `site`, `site_version`, `point_pointage`, `lien_installation_borne`, `code_activation`, `passkey_agent`, `appareil_pin`, `pointage`, `decision`, `compte_admin`, `passkey_admin`, `parametres`, `jour_ferie`, `event_publication`. Droits SQL restreints, déclencheur anti-modification sur `pointage` et `decision`, jeu de données `seed`. Tests SEC-INT-01 et 02 pour ces tables. Les autres tables de 03-ARCHITECTURE §4 arrivent avec leur tâche, par de nouvelles migrations.

@@ -30,3 +30,5 @@
 ## Valeurs les plus simples retenues (détails non prévus par la doc)
 
 ## Comment vérifier en 2 minutes
+
+<!-- Commandes PowerShell 5.1 (terminal de Malick) : une commande par ligne, pas de &&, variables avec $env:NOM = "valeur", port 18080 ; bash scripts/verifier.sh pour le script de vérification. -->

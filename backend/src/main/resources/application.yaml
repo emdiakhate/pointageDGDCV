@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: badge-pro
+
+# Supervision : seule la santé est exposée (07-EXPLOITATION §4), sans détail.
+management:
+  endpoints:
+    web:
+      # Pas de page de découverte /actuator : elle listerait les points de supervision.
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

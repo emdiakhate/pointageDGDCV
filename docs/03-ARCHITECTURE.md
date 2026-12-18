@@ -23,25 +23,25 @@ Un seul livrable : **une image Docker** qui contient le serveur Java et les écr
 | Couche | Choix | Version |
 |---|---|---|
 | Langage serveur | Java | 25 (LTS) |
-| Framework | Spring Boot | 4.2.x |
+| Framework | Spring Boot | 4.2.x (4.2.1 au démarrage) |
 | Sécurité | Spring Security (WebAuthn/passkeys, MFA) | 7.2.x (aligné par Boot) |
 | Architecture modulaire | Spring Modulith | 2.2.x |
-| Persistance | Spring Data JPA + PostgreSQL | PostgreSQL 17 |
+| Persistance | Spring Data JPA + PostgreSQL | PostgreSQL 18 (ADR-0009) |
 | Migrations | Flyway | aligné par Boot |
 | Validation | Jakarta Bean Validation | |
 | Excel | Apache POI | |
 | Limitation des tentatives | Bucket4j | |
 | Doc de l'API | springdoc-openapi | |
 | Supervision | Actuator + Micrometer, logs JSON | |
-| Build | Maven (wrapper `./mvnw`), Spotless (format), JaCoCo (couverture) | |
+| Build | Maven (wrapper `./mvnw`), Spotless + google-java-format (format), JaCoCo (couverture) | Maven 3.10, google-java-format 2.0, JaCoCo 0.8.16 |
 | Tests serveur | JUnit 5, AssertJ, Testcontainers (PostgreSQL), Spring Modulith Test, ArchUnit | |
-| Écrans | React 19, TypeScript strict, Vite, Tailwind CSS 4 | |
+| Écrans | React 19, TypeScript strict, Vite, Tailwind CSS 4 ; lint ESLint + typescript-eslint, format Prettier | React 19.3, TypeScript 6.0 (pas 7 : ADR-0009), Vite 8, Tailwind 4.3, Node 26 |
 | Données côté écrans | TanStack Query, React Router, react-hook-form + zod | |
 | Passkeys côté navigateur | `@simplewebauthn/browser` (format JSON standard WebAuthn) | |
 | QR de secours | `html5-qrcode` ; carte : Leaflet + OpenStreetMap | |
-| Tests écrans | Vitest + Testing Library ; bout en bout : Playwright | |
+| Tests écrans | Vitest + Testing Library (jsdom) ; bout en bout : Playwright | Vitest 5, Playwright 1.66 |
 | Borne | HTML + JavaScript ES5 sans build ; `qrcode-generator` et `jsSHA` copiés localement | |
-| Conteneurs | Docker (multi-étapes), Docker Compose, Caddy (HTTPS automatique) | |
+| Conteneurs | Docker (multi-étapes), Docker Compose, Caddy (HTTPS automatique) | Caddy 2 |
 
 **Règle** : aucune autre dépendance sans ADR. Vérifier les versions exactes et les API avec le serveur MCP Context7 : Spring Security 7 a changé la configuration des passkeys et ajouté le MFA.
 

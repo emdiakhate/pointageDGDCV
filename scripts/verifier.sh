@@ -17,7 +17,7 @@ if [ -x "$RACINE/backend/mvnw" ]; then
   cd "$RACINE/backend"
   if [ "$MODE" = "--rapide" ]; then
     etape "Serveur : format + compilation + tests unitaires"
-    ./mvnw -q spotless:apply && ./mvnw -q test -Dsurefire.excludedGroups=integration || ECHEC=1
+    ./mvnw -q spotless:apply && ./mvnw -q test -DexcludedGroups=integration || ECHEC=1
   else
     etape "Serveur : format + tests + couverture (mvn verify)"
     ./mvnw -q spotless:check verify || ECHEC=1
