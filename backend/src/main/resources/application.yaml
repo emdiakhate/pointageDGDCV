@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: badge-pro
+
+# Supervision : seule la santé est exposée (07-EXPLOITATION §4), sans détail.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
